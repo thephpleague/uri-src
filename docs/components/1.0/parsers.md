@@ -5,8 +5,7 @@ redirect_from:
     - /5.0/components/parsers/
 ---
 
-Parsers
-=======
+# Parsers
 
 <p class="message-info">Since <code>version 1.5.0</code></p>
 
@@ -19,11 +18,11 @@ The library provides the following classes to ease components parsing:
 
 ## QueryParser::extract
 
-~~~php
+```php
 <?php
 
 public QueryParser::extract(string $query[, string $separator = '&' [, int $enc_type = PHP_QUERY_RFC3986]]): array
-~~~
+```
 
 This method deserializes the query string parameters into an associative `array` similar to PHP's `parse_str` when used with its optional second argument. This static public method expects the following arguments:
 
@@ -37,7 +36,7 @@ The main differences are with `parse_str` usage are the following:
 - `QueryParser::extract` does not mangle the query string data.
 - `QueryParser::extract` is not affected by PHP `max_input_vars`.
 
-~~~php
+```php
 <?php
 
 use League\Uri\QueryParser;
@@ -50,11 +49,11 @@ var_export($out);
 $parser = new QueryParser();
 $arr =$parser->extract($query_string);
 // $arr = ['foo.bar' => 'bar', 'foo_bar' => baz'];
-~~~
+```
 
 <p class="message-info">Since version <code>1.2.0</code> The alias function <code>Uri\extract_query</code> is available</p>
 
-~~~php
+```php
 <?php
 
 use League\Uri;
@@ -66,15 +65,15 @@ var_export($out);
 
 $arr = Uri\extract_query($query_string);
 // $arr = ['foo.bar' => 'bar', 'foo_bar' => baz'];
-~~~
+```
 
 ## QueryParser::parse
 
-~~~php
+```php
 <?php
 
 public QueryParser::parse(string $query[, string $separator = '&' [, int $enc_type = PHP_QUERY_RFC3986]]): array
-~~~
+```
 
 This method parse the query string into an associative `array` of key/values pairs. The method expects three (3) arguments:
 
@@ -88,7 +87,7 @@ The value returned for each pair can be:
 - a `string`
 - an array of `string` and/or `null` values.
 
-~~~php
+```php
 <?php
 
 use League\Uri;
@@ -102,7 +101,7 @@ $arr = $parser->parse($query_string, '&');
 //     "foo" => null,
 //     "baz" => "",
 // ]
-~~~
+```
 
 <p class="message-warning"><code>QueryParser::parse</code> is not simlar to <code>parse_str</code>, <code>QueryParser::extract</code> is.</p>
 
@@ -110,7 +109,7 @@ $arr = $parser->parse($query_string, '&');
 
 <p class="message-info">Since version <code>1.2.0</code> The alias function <code>Uri\parse_query</code> is available</p>
 
-~~~php
+```php
 <?php
 
 use League\Uri;
@@ -122,13 +121,13 @@ $arr = Uri\parse_query($query_string, '&');
 //     "foo" => null,
 //     "baz" => "",
 // ]
-~~~
+```
 
 ## QueryParser::convert
 
 <p class="message-info">Available since version <code>1.5.0</code>.</p>
 
-~~~php
+```php
 <?php
 
 public QueryParser::convert(iterable $pairs): array
@@ -136,7 +135,7 @@ public QueryParser::convert(iterable $pairs): array
 //function alias
 
 function pairs_to_params(iterable $pairs): array
-~~~
+```
 
 The `QueryParser::convert` deserializes a collection of query string key/value pairs into an associative array similar to PHP’s `parse_str` when used with its optional second argument. This method expects a single argument which represents the collection of key/value pairs as an iterable construct.
 
@@ -148,7 +147,7 @@ The main differences are with `parse_str` usage are the following:
 
 You can also use the function alias which is `Uri\pairs_to_params`.
 
-~~~php
+```php
 <?php
 
 use League\Uri;
@@ -158,15 +157,15 @@ $arr = $parser->convert(['foo.bar' => ['2', 3, true]]);
 //or
 $arr = Uri\pairs_to_params(['foo.bar' => ['2', 3, true]]);
 //in both cases $arr = ['foo.bar' => 'true'];
-~~~
+```
 
 ## QueryBuilder::build
 
-~~~php
+```php
 <?php
 
 public QueryBuilder::build(iterable $pairs[, string $separator = '&' [, int $enc_type = PHP_QUERY_RFC3986]]): array
-~~~
+```
 
 The `QueryBuilder::build` restores the query string from the result of the `QueryBuilder::parse` method. The method expects at most 3 arguments:
 
@@ -177,7 +176,7 @@ The `QueryBuilder::build` restores the query string from the result of the `Quer
 <p class="message-info">By default the encoding is set to <code>EncodingInterface::RFC3986_ENCODING</code></p>
 <p class="message-info">Since version <code>1.3.0</code> The method accepts any iterable construct.</p>
 
-~~~php
+```php
 <?php
 
 use League\Uri\QueryBuilder;
@@ -193,13 +192,13 @@ $arr = $parser->parse($query_string, '&', Query::RFC3986_ENCODING);
 
 $res = $builder->build($arr, '&', false);
 // $res = 'foo[]=bar&foo[]=baz'
-~~~
+```
 
 <p class="message-warning"><code>QueryBuilder::build</code> is not similar to <code>http_build_query</code>.</p>
 <p class="message-info">Since version <code>1.2.0</code> The alias function <code>Uri\build_query</code> is available</p>
 <p class="message-info">Since version <code>1.3.0</code> The function accepts any iterable construct.</p>
 
-~~~php
+```php
 <?php
 
 use League\Uri;
@@ -211,4 +210,4 @@ var_export($arr);
 
 $res = Uri\build_query($arr, '&', false);
 // $res = 'foo[]=bar&foo[]=baz'
-~~~
+```

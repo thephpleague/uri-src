@@ -11,7 +11,7 @@ Here's the documentation for the included URI modifiers which are modifying mult
 
 ## Normalize a URI
 
-To help wil URI objects comparison, the  <code>League\Uri\Modifiers\Normalize</code> URI modifier is introduce to normalize URI according to the following rules:
+To help wil URI objects comparison, the <code>League\Uri\Modifiers\Normalize</code> URI modifier is introduce to normalize URI according to the following rules:
 
 - The host component is converted into their ASCII representation;
 - The path component is normalized by removing dot segments as per RFC3986;
@@ -20,7 +20,7 @@ To help wil URI objects comparison, the  <code>League\Uri\Modifiers\Normalize</c
 
 If you normalized two URI objects it become easier to compare them to determine if they are referring to the same resource:
 
-~~~php
+```php
 <?php
 
 use League\Uri\Modifiers\Normalize;
@@ -34,17 +34,17 @@ $newUri    = $modifier->__invoke($uri);
 $newAltUri = $modifier->__invoke($altUri);
 
 var_dump($newUri->__toString() === $newAltUri->__toString()); //return true
-~~~
+```
 
 ## Resolving a relative URI
 
 ### Description
 
-~~~php
+```php
 <?php
 
 public Resolve::__construct(mixed $uri)
-~~~
+```
 
 The `Resolve` URI Modifier provides the mean for resolving an URI as a browser would for a relative URI. When performing URI resolution the returned URI is normalized according to RFC3986 rules. The uri to resolved must be another Uri object.
 
@@ -54,7 +54,7 @@ The `Resolve` URI Modifier provides the mean for resolving an URI as a browser w
 
 ### Example
 
-~~~php
+```php
 <?php
 
 use League\Uri\Schemes\Http;
@@ -65,7 +65,7 @@ $relativeUri = Http::createFromString("./p#~toto");
 $modifier    = new Resolve($baseUri);
 $newUri = $modifier->__invoke($relativeUri);
 echo $newUri; //displays "http://www.example.com/path/to/the/sky/p#~toto"
-~~~
+```
 
 ## Relativize an URI
 
@@ -73,11 +73,11 @@ echo $newUri; //displays "http://www.example.com/path/to/the/sky/p#~toto"
 
 ### Description
 
-~~~php
+```php
 <?php
 
 public Relativize::__construct(mixed $uri)
-~~~
+```
 
 The `Relativize` URI Modifier provides the mean to construct a relative URI that when resolved against the same URI yields the same given URI. This modifier does the inverse of the Resolve modifier. The uri to relativize must be another Uri object.
 
@@ -87,7 +87,7 @@ The `Relativize` URI Modifier provides the mean to construct a relative URI that
 
 ### Example
 
-~~~php
+```php
 <?php
 
 use League\Uri\Schemes\Http;
@@ -103,7 +103,7 @@ $uri = Http::createFromString('http://www.example.com/?foo=toto#~typo');
 $relativeUri = $relativizer($uri);
 echo $relativeUri; // display "/?foo=toto#~typo
 echo $resolver($relativeUri); // display 'http://www.example.com/?foo=toto#~typo'
-~~~
+```
 
 <p class="message-notice">To be sure that both operations yield the expected results both URI must be normalized.</p>
 
@@ -118,7 +118,7 @@ The `League\Uri\Modifiers\Pipeline` uses two methods:
 
 <p class="message-notice">The <code>Pipeline::process</code> is an alias of <code>Pipeline::__invoke</code>.</p>
 
-~~~php
+```php
 <?php
 
 use League\Uri\Modifiers\HostToAscii;
@@ -140,7 +140,7 @@ $origUri2Alt = $modifier->process($origUri2);
 
 echo $origUri1Alt; //display http://xn--oy2b35ckwhba574atvuzkc.com/to/the/sky/
 echo $origUri2Alt; //display http://xn--oy2b35ckwhba574atvuzkc.com/to/the/sky/
-~~~
+```
 
 <p class="message-notice">The <code>League\Uri\Modifiers\Pipeline</code> is a URI modifier as well which can lead to advance modifications from you URI in a sane an normalized way.</p>
 

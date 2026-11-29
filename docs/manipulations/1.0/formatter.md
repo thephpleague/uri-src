@@ -5,8 +5,7 @@ redirect_from:
     - /5.0/manipulations/formatter/
 ---
 
-URI Formatter
-=======
+# URI Formatter
 
 The Formatter class helps you format your URI according to your output.
 
@@ -40,7 +39,7 @@ By default PSR-7 `UriInterface` does not preserve query and fragment delimiters 
 
 ## Example
 
-~~~php
+```php
 <?php
 
 use League\Uri\Formatter;
@@ -54,23 +53,23 @@ $formatter->preserveFragment(true);
 $uri = new DiactorosUri('https://xn--p1ai.ru:81?foo=ba%20r&baz=bar');
 echo $formatter($uri);
 //displays 'https://рф.ru:81?foo=ba r&amp;baz=bar#'
-~~~
+```
 
 ## Function alias
 
 <p class="message-info">available since version <code>1.1.0</code></p>
 
-~~~php
+```php
 <?php
 
 function League\Uri\uri_to_rfc3986(mixed $uri): string
 function League\Uri\uri_to_rfc3987(mixed $uri): string
-~~~
+```
 
 These functions convert any The PSR-7 `UriInterface` or `League\Interfaces\Uri` implementing object into an URI string encoded in RFC3986 or RFC3987.  
 `Uri\uri_to_rfc3986` and `Uri\uri_to_rfc3987` always preserve query and fragment presence.
 
-~~~php
+```php
 <?php
 
 use Zend\Diactoros\Uri as DiactorosUri;
@@ -84,4 +83,4 @@ echo uri_to_rfc3986($uri);
 
 echo uri_to_rfc3987($uri);
 // displays 'http://bébé.be/toto/тестовый_путь/',
-~~~
+```

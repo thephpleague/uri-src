@@ -6,8 +6,7 @@ redirect_from:
     - /uri/
 ---
 
-Overview
-=======
+# Overview
 
 [![Author](https://img.shields.io/badge/author-@nyamsprod-blue.svg?style=flat-square)](https://twitter.com/nyamsprod)
 [![Source Code](https://img.shields.io/badge/source-league/uri-blue.svg?style=flat-square)](https://github.com/thephpleague/uri)
@@ -24,8 +23,7 @@ It includes classes for [URI](/uri/7.0/rfc3986/), [URN](/uri/7.0/urn/) and [UriT
 For interoperability, the package also provides [PSR-7 and PSR-17](/uri/7.0/psr-compliance/) compliant implementations
 around URI access and creation.
 
-System Requirements
--------
+## System Requirements
 
 You need **PHP >= 8.1** but the latest stable version of PHP is recommended.
 
@@ -49,15 +47,13 @@ install the `fileinfo` extension otherwise an exception will be thrown.
 To convert a URI into an HTML anchor tag you need to have the `ext-dom` extension
 installed in your system.
 
-Installation
---------
+## Installation
 
-~~~
+```text
 composer require league/uri:^7.0
-~~~
+```
 
-Dependencies
--------
+## Dependencies
 
 - [League Uri Interfaces](https://github.com/thephpleague/uri-interfaces)
 - [PSR-7](http://www.php-fig.org/psr/psr-7/)

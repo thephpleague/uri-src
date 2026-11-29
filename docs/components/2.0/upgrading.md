@@ -13,9 +13,9 @@ This guide will help you migrate from a 1.x version to 2.0. It will only explain
 
 If you are using composer then you should update the require section of your `composer.json` file.
 
-~~~
+```text
 composer require league/uri-components:^2.0
-~~~
+```
 
 This will edit (or create) your `composer.json` file.
 

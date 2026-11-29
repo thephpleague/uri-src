@@ -4,8 +4,7 @@ title: URI common interfaces and tools
 description: Interfaces to help represent URI objects according to standard specifications
 ---
 
-Uri Interfaces
-=======
+# Uri Interfaces
 
 This package contains interfaces to help represent URI objects according to [RFC 3986](http://tools.ietf.org/html/rfc3986).
 
@@ -22,7 +21,7 @@ the need for repeated parsing of the URI. It also specifies:
 
 The `UriInterface` interface defines the following methods to access the URI string representation, its individual parts and components.
 
-~~~php
+```php
 public UriInterface::getScheme(): ?string
 public UriInterface::getUserInfo(): ?string
 public UriInterface::getUsername(): ?string
@@ -39,7 +38,7 @@ public UriInterface::toAsciiString(): string
 public UriInterface::toUnicodeString(): string
 public UriInterface::__toString(): string
 public UriInterface::jsonSerialize(): string
-~~~
+```
 
 The `toAsciiString` and `toUnicodeString` are added to allow a better representation of the URI
 depending on IDNA context being taking into account or not.
@@ -52,7 +51,7 @@ Delimiter characters are not part of the URI component and **must not** be added
 
 **These methods will trigger a `League\Uri\Contract\UriException` exception if the resulting URI is not valid. The validation is scheme dependent.**
 
-~~~php
+```php
 public UriInterface::withScheme(Stringable|string|null $scheme): self
 public UriInterface::withUserInfo(Stringable|string|null $user [, Stringable|string|null $password = null]): self
 public UriInterface::withUsername(Stringable|string|null $user): self
@@ -62,7 +61,7 @@ public UriInterface::withPort(?int $port): self
 public UriInterface::withPath(Stringable|string $path): self
 public UriInterface::withQuery(Stringable|string|null $query): self
 public UriInterface::withFragment(Stringable|string|null $fragment): self
-~~~
+```
 
 ### URI resolution
 
@@ -70,11 +69,11 @@ RFC3986 exposes an algorithm and steps to resolve or normalize URI before being 
 to compare them each other. And to complement both actions, the UriInterface contract
 adds a `relativize` method to enable the inverse of resolve an URI.
 
-~~~php
+```php
 public UriInterface::resolve(Stringable|string|null $scheme): self
 public UriInterface::relativize(Stringable|string|null $user [, Stringable|string|null $password = null]): self
 public UriInterface::normalize(): self
-~~~
+```
 
 ### Relation with [PSR-7](http://www.php-fig.org/psr/psr-7/#3-5-psr-http-message-uriinterface)
 
@@ -92,13 +91,13 @@ The `League\Uri\Contract\UriComponentInterface` interface models generic URI com
 
 The `UriComponentInterface` interface defines the following methods to access the URI component content.
 
-~~~php
+```php
 public UriComponentInterface::value(): ?string
 public UriComponentInterface::toString(): string
 public UriComponentInterface::getUriComponent(): ?string
 public UriComponentInterface::jsonSerialize(): ?string
 public UriComponentInterface::__toString(): string
-~~~
+```
 
 ### Specific interfaces
 

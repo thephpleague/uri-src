@@ -4,8 +4,7 @@ title: RFC 6570 compliant URI template
 description: The UriTemplate class enables expanding a URI template and its submitted parameters into an URI object.
 ---
 
-URI Template
-=======
+# URI Template
 
 The `League\Uri\UriTemplate` class enables expanding a URI object based on a URI template and its
 submitted parameters following [RFC 6570 URI Template](http://tools.ietf.org/html/rfc6570).
@@ -17,7 +16,7 @@ submitted parameters following [RFC 6570 URI Template](http://tools.ietf.org/htm
 The `UriTemplate::expand` public method expands a URI template to generate a valid URI conforming
 to RFC3986.
 
-~~~php
+```php
 <?php
 
 use League\Uri\UriTemplate;
@@ -32,7 +31,7 @@ $whatWgUrl = $uriTemplate->expandToUrl($params);   // instance of Uri\Whatwg\Url
 $psr7Uri = $uriTemplate->expandToPsr7Uri($params); // instance of Psr7 UriInterface
 
 echo $uri; //display https://example.com/hotels/Rest%20%26%20Relax/bookings/42"
-~~~
+```
 
 <p class="message-notice"><code>expandToUri()</code>, <code>expandToUrl()</code> and <code>expandToPsr7Uri()</code> are available since
 version <code>7.6.0</code></p>
@@ -40,7 +39,7 @@ version <code>7.6.0</code></p>
 <p class="message-info">Since version <code>7.6</code> the <code>expand()</code> method takes a second optional parameter
 which serves as a base URI. The generated URI is resolved against the Base URI.</p>
 
-~~~php
+```php
 <?php
 
 use League\Uri\UriTemplate;
@@ -55,7 +54,7 @@ $whatWgUrl = $uriTemplate->expandToUrl($params, 'https://example.com');  // inst
 $whatWgUrl = $uriTemplate->expandToPsr7Uri($params, 'https://example.com');  // instance of League\Uri\Http
 
 echo $uri; //display https://example.com/hotels/Rest%20%26%20Relax/bookings/42"
-~~~
+```
 
 ### Strict Expansion
 
@@ -64,7 +63,7 @@ string as per the RFC. If you want to force correct expansion you can use the `e
 method. It behaves exactly like the `expand` method but will additionnally throw an
 exception if there are missing required variables.
 
-~~~php
+```php
 $template = 'https://api.twitter.com/{version}/search/{term}/{?q*,limit}';
 
 $params = [
@@ -80,7 +79,7 @@ echo $uriTemplate->expand($params), PHP_EOL;
 echo $uriTemplate->expandOrFail($params);
 // will throw a TemplateCanNotBeExpanded exception with the following message
 // Missing variables `version`
-~~~
+```
 
 <p class="message-notice"><code>expandToUriOrFail()</code> and <code>expandToUrlOrFail()</code> are available since
 version <code>7.6.0</code></p>
@@ -97,7 +96,7 @@ to <code>1</code> and <code>0</code> respectively.</p>
 The constructor takes an optional set of default variables that can be applied by default when
 expanding the URI template.
 
-~~~php
+```php
 $template = 'https://api.twitter.com/{version}/search/{term:1}/{term}/{?q*,limit}';
 
 $params = [
@@ -109,13 +108,13 @@ $params = [
 $uriTemplate = new UriTemplate($template, ['version' => 1.1]);
 echo $uriTemplate->expand($params);
 //displays https://api.twitter.com/1.1/search/j/john/?q=a&q=b&limit=10
-~~~
+```
 
 #### Runtime Variables
 
 The default variables are overwritten by those supplied to the `expand` method.
 
-~~~php
+```php
 $template = 'https://api.twitter.com/{version}/search/{term:1}/{term}/{?q*,limit}';
 
 $params = [
@@ -128,7 +127,7 @@ $params = [
 $uriTemplate = new UriTemplate($template, ['version' => '1.1']);
 echo $uriTemplate->expand($params), PHP_EOL;
 //displays https://api.twitter.com/2.0/search/j/john/?q=a&q=b&limit=10
-~~~
+```
 
 The `expandToUri()`, `expandToUrl()` and `expandToPsr7Uri()` methods will act exactly like the `expand()` method
 but will instead return a `Uri\Rfc3986\Uri`, a `Uri\Whatwg\Url` or a `Psr7\Http\Message\UriInterface` object respectively.
@@ -137,7 +136,7 @@ but will instead return a `Uri\Rfc3986\Uri`, a `Uri\Whatwg\Url` or a `Psr7\Http\
 MUST provide a base URL to <code>expandToUrl()</code> otherwise an <code>Uri\WhatWg\InvalidUrlException</code>
 exception will be thrown.</p>
 
-~~~php
+```php
 $template = '/{version}/search/{term:1}/{term}/{?q*,limit}';
 //the template represents a non-absolute URL
 
@@ -152,13 +151,13 @@ $uriTemplate = new UriTemplate($template, ['version' => '1.1']);
 
 echo $uriTemplate->expandToUrl($params, 'https://api.twitter.com')->toAsciiString(); //works
 echo $uriTemplate->expandToUrl($params); //will throw
-~~~
+```
 
 <p class="message-info">You may return a different <code>Psr7\Http\Message\UriInterface</code> object if you
 provide to the <code>expandToPsr7Uri</code> your own <code>Psr\Http\Message\UriFactoryInterface</code> class
 as the third optional argument.</p>
 
-~~~php
+```php
 use League\Uri\UriTemplate;
 use Laminas\Diactoros\UriFactory;
 
@@ -175,7 +174,7 @@ $params = [
 $uriTemplate = new UriTemplate($template, ['version' => '1.1']);
 $uri = $uriTemplate->expandToPsr7Uri($params, 'https://api.twitter.com', new UriFactory());
 $uri::class; // returns 'Laminas\Diactoros\Uri'
-~~~
+```
 
 By default, if no factory is provided, the returned PSR-7 `UriInterface` object is a `League\Uri\Http` instance.
 
@@ -185,7 +184,7 @@ At any given time you may update your default variables but since the `UriTempla
 is an immutable object instead of modifying the current instance, a new
 instance with the modified default variables will be returned.
 
-~~~php
+```php
 $template = 'https://api.twitter.com/{version}/search/{term:1}/{term}/{?q*,limit}';
 
 $params = [
@@ -199,12 +198,12 @@ $uriTemplate = new UriTemplate($template, ['version' => '1.0', 'foo' => 'bar']);
 $uriTemplate->getDefaultVariables(); //returns new VariableBag(['version' => '1.0'])
 $newUriTemplate = $uriTemplate->withDefaultVariables(['version' => '1.1']);
 $newUriTemplate->getDefaultVariables(); //returns  new VariableBag(['version' => '1.1'])
-~~~
+```
 
 <p class="message-warning">Following RFC6570 requirements means not support for
 nested array like the one used with <code>http_build_query</code></p>
 
-~~~php
+```php
 $template = 'https://example.com/hotels/{hotel}/book{?query*}';
 $params = [
     'hotel' => 'Rest & Relax',
@@ -219,7 +218,7 @@ $params = [
 $uriTemplate = new UriTemplate($template);
 $uriTemplate->expand($params);
 // will throw a League\Uri\UriTemplate\TemplateCanNotBeExpanded when trying to expand the `period` value.
-~~~
+```
 
 ### Limitations
 
@@ -231,7 +230,7 @@ implementations will silently ignore the modifier **but** this package will
 trigger the exception to alert the user that something might be wrong and
 that the generated URI might not be the one expected.
 
-~~~php
+```php
 $template = 'https://api.twitter.com/{version}/search/{term:1}/{term}/{?q*,limit}';
 
 $params = [
@@ -244,30 +243,30 @@ $params = [
 $uriTemplate = new UriTemplate($template);
 echo $uriTemplate->expand($params), PHP_EOL;
 // throw a League\Uri\UriTemplate\TemplateCanNotBeExpanded because the term variable is a list and not a string.
-~~~
+```
 
 #### Braces Usage
 
-The following implementation disallows the use of braces `{` or  `}` outside of being URI
+The following implementation disallows the use of braces `{` or `}` outside of being URI
 template expression delimiters. If not used as the boundary of an expression an
 exception will be triggered.
 
-~~~php
+```php
 $template = 'https://example.com/hotels/{/book{?query*}';
 $uriTemplate = new UriTemplate($template);
 // will throw a League\Uri\Exceptions\SyntaxError on instantiation
-~~~
+```
 
 If your template do require them you should URL encode them.
 
-~~~php
+```php
 $template = 'https://example.com/hotels/%7B/{hotel}';
 $params = ['booking' => 42, 'hotel' => 'Rest & Relax'];
 
 $uriTemplate = new UriTemplate($template);
 echo $uriTemplate->expand($params), PHP_EOL;
 // https://example.com/hotels/%7B/Rest%20%26%20Relax
-~~~
+```
 
 ### Interoperability
 
@@ -276,7 +275,7 @@ echo $uriTemplate->expand($params), PHP_EOL;
 To allow easier integration with other PHP packages and especially [PSR-13](https://www.php-fig.org/psr/psr-13/)
 the `UriTemplate` class implements the `Stringable` interface.
 
-~~~php
+```php
 use League\Uri\UriTemplate;
 use Symfony\Component\WebLink\Link;
 
@@ -289,7 +288,7 @@ $link = (new Link())
 
 // Once serialized will return
 // '<https://google.com/search{?q*}>; rel="next"; me="you"'
-~~~
+```
 
 The `Symfony\Component\WebLink\Link` package implements `PSR-13` interfaces.
 
@@ -302,7 +301,7 @@ for extracting variables using the same URI Template syntax.
 
 ### Basic usage
 
-~~~php
+```php
 use League\Uri\UriTemplate;
 
 $template = 'https://example.com/hotels/{hotel}/bookings/{booking}';
@@ -335,7 +334,7 @@ $result->variables();
 //   "hotel" => "Rest & Relax"
 //   "booking" => "42"
 // ]
-~~~
+```
 
 The `UriTemplate::extract()` method accepts all supported URI objects, as well as
 backed enums, strings and `Stringable` instances.
@@ -349,7 +348,7 @@ which provides access to the extraction state and result. You can:
 
 In case of failure, you can still inspect the result:
 
-~~~php
+```php
 use League\Uri\UriTemplate;
 
 $template = '/{term:1}/{term}{?a,b}';
@@ -367,13 +366,13 @@ $result->reasons();
 //   League\Uri\UriTemplate\ExtractionErrorReason::ReconciliationFailed,
 //   League\Uri\UriTemplate\ExtractionErrorReason::PrefixLengthExceeded,
 // ]
-~~~
+```
 
 An extraction does not always yield variables. To be sure that some variable are
 present you can use the `hasValue()` method which returns `false` if an extraction
 was succesful but yield no variables.
 
-~~~php
+```php
 use League\Uri\UriTemplate;
 
 $template = '/j//thomas?a=1';
@@ -388,11 +387,11 @@ $result->isSuccessful();
 
 $result->hasValue();
 // false
-~~~
+```
 
 ### Extracted values
 
-~~~php
+```php
 use League\Uri\UriTemplate;
 
 $template = '/{version}/search/{term:1}/{?q*,limit}';
@@ -400,7 +399,7 @@ $uriTemplate = new UriTemplate($template, ['version' => 1.1]);
 $result = $uriTemplate->extract("/1.1/search/j/?q=a&q=b&limit=10");
 $result->isSuccessful();
 // true
-~~~
+```
 
 #### Value Access
 
@@ -609,7 +608,7 @@ or, when some variable can not be extracted because they are missing. If you nee
 in these situations, use `UriTemplate::extractOrFail()` which throws a `VariableCanNotBeExtracted`
 exception if the extraction fails for any reason.
 
-~~~php
+```php
 use League\Uri\UriTemplate;
 
 $template = '/{version}/search/{term:1}/{?q*,limit}';
@@ -623,14 +622,14 @@ $uriTemplate->extractOrFail("/foo/bar");
 
 $uriTemplate->match("/foo/bar");
 // false
-~~~
+```
 
 When strict extraction fails, `VariableCanNotBeExtracted::reasons` returns the distinct
 `ExtractionErrorReason` cases encountered during extraction. `VariableCanNotBeExtracted::missingNames`
 returns the names of variables that were not provided by the input and `VariableCanNotBeExtracted::names`,
 the name of the variables expected to be present in the template.
 
-~~~php
+```php
 use League\Uri\UriTemplate;
 
 $template = '/{version}/search/{term:1}/{?q*,limit}';
@@ -649,7 +648,7 @@ try {
     $exception->names; 
     // ['version', 'term', 'q', 'limit']
 }
-~~~
+```
 
 The `UriTemplate::match()` method can be used when you only need to know whether an input
 matches the template, without extracting its variables. It uses the same strict matching
@@ -674,13 +673,13 @@ variable. In such cases, a variable may be returned as a partial value.
 
   For example, with the template:
 
-~~~text
+```text
   /{id:3}
-~~~
+```
 
   extracting from a given variable whose value is `123456` can only recover the first three characters:
 
-~~~php
+```php
 use League\Uri\UriTemplate;
 
 $uriTemplate = new UriTemplate('/{id:3}');
@@ -691,7 +690,7 @@ echo $uri, PHP_EOL;
 $res = $uriTemplate->extract($uri);
 $res['id'];
 // "123"
-~~~
+```
 
 #### Application semantics
 
@@ -701,15 +700,15 @@ values are meaningful to your application.
 
   For example:
 
-~~~text
+```text
   /users/{id}
-~~~
+```
 
   extracting from `/users/abc` produces:
 
-~~~php
+```php
   ['id' => 'abc']
-~~~
+```
 
   Whether `abc` is a valid user identifier is an application-level concern.
 
@@ -724,15 +723,15 @@ does not provide enough information.
 
   For example:
 
-~~~text
+```text
   {/segments*}/{file}
-~~~
+```
 
 can match:
 
-~~~text
+```text
   /path/to/file
-~~~
+```
 
 in more than one way. The extraction algorithm uses the template's delimiters and matching rules
 to determine the boundary between `segments` and `file`; it cannot know an application's

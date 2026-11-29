@@ -17,18 +17,18 @@ redirect_from:
 
 The library is available on [Packagist][] and should be installed using [Composer][]. This can be done by running the following command on a composer installed box:
 
-~~~
+```text
 composer require league/uri
-~~~
+```
 
 Most modern frameworks will include Composer out of the box, but ensure the following file is included:
 
-~~~php
+```php
 <?php
 
 // Include the Composer autoloader
 require 'vendor/autoload.php';
-~~~
+```
 
 ## Going Solo
 

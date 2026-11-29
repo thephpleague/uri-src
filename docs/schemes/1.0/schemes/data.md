@@ -15,7 +15,7 @@ To ease working with Data URIs, the library comes bundle with a URI specific Dat
 
 In addition to the defined named constructors, because data URI represents files, you can also instantiate a new data URI object from a file path using the `createFromPath` named constructor
 
-~~~php
+```php
 <?php
 
 use League\Uri;
@@ -23,7 +23,7 @@ use League\Uri;
 $uri = Uri\Data::createFromPath('path/to/my/png/image.png');
 echo $uri; //returns 'data:image/png;charset=binary;base64,...'
 //where '...' represent the base64 representation of the file
-~~~
+```
 
 If the file is not readable or accessible an `UriException` exception will be thrown. The class uses PHP's `finfo` class to detect the required mediatype as defined in RFC2045.
 
@@ -31,7 +31,7 @@ If the file is not readable or accessible an `UriException` exception will be th
 
 Even though all URI properties are defined and accessible attempt to set any component other than the path will result in the object throwing a `UriException` exception. As adding data to theses URI parts will generate an invalid Data URI.
 
-~~~php
+```php
 <?php
 
 use League\Uri;
@@ -39,4 +39,4 @@ use League\Uri;
 $uri = Uri\Data::createFromPath('path/to/my/png/image.png');
 $uri->getHost(); //return '' an empty string
 $uri->withHost('example.com'); // will throw an League\Uri\UriException
-~~~
+```

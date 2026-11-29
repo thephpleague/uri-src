@@ -35,7 +35,7 @@ The library ships with:
 
 Apart from being able to get all the URI component strings using their respective getter methods, the URI object also exposes all component as objects throught PHP's magic `__get` method. You can use this ability to get even more information about the URI objects.
 
-~~~php
+```php
 <?php
 
 use League\Uri\Schemes\Http as HttpUri;
@@ -61,7 +61,7 @@ echo $uri->host->getLabel(2), PHP_EOL; //display "uri"
 echo $uri->host->getPublicSuffix(), PHP_EOL; //return com
 echo $uri->host->getRegisterableDomain(), PHP_EOL; //display 'thephpleague.com'
 echo $uri->host->getSubDomain(), PHP_EOL; //display 'uri'
-~~~
+```
 
 Each component exposes its own specific properties. Please refer to the documentation to get the full public API.
 
@@ -71,7 +71,7 @@ The package comes bundle with [URI modifiers](/uri/4.0/uri/manipulation/#uri-mod
 
 Let's say you have a document that can be downloaded in different format (CSV, XML, JSON) and you quickly want to generate each format URI. This example illustrates how easy it is to generate theses different URIs from an original URI.
 
-~~~php
+```php
 <?php
 
 use League\Uri\Modifiers\AppendSegment;
@@ -102,4 +102,4 @@ echo $uri, PHP_EOL;           // display "http://www.example.com/report"
 echo $links['csv'], PHP_EOL;  // display "https://download.example.com/report/purchases/summary.csv"
 echo $links['xml'], PHP_EOL;  // display "https://download.example.com/report/purchases/summary.xml"
 echo $links['json'], PHP_EOL; // display "https://download.example.com/report/purchases/summary.json"
-~~~
+```

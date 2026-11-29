@@ -13,11 +13,11 @@ Here's the documentation for the included URI modifiers which are modifying the 
 
 ### Description
 
-~~~php
+```php
 <?php
 
 public KsortQuery::__construct(mixed $sort = SORT_REGULAR)
-~~~
+```
 
 Sorts the query according to its key values.
 
@@ -27,7 +27,7 @@ The `$sort` argument can be:
 
 - one of PHP's sorting constant used by the [ksort function](http://php.net/ksort)
 
-~~~php
+```php
 <?php
 
 use League\Uri\Schemes\Http;
@@ -37,11 +37,11 @@ $uri = Http::createFromString("http://example.com/test.php?kingkong=toto&foo=bar
 $modifier = new KsortQuery(SORT_REGULAR);
 $newUri = $modifier->__invoke($uri);
 echo $newUri; //display "http://example.com/test.php?foo=bar%20baz&kingkong=toto#doc3"
-~~~
+```
 
 - a user defined comparison function used by the [uksort function](http://php.net/uksort)
 
-~~~php
+```php
 <?php
 
 use League\Uri\Schemes\Http;
@@ -56,7 +56,7 @@ $modifier = new KsortQuery($sort);
 $uri = Http::createFromString("http://example.com/test.php?kingkong=toto&foo=bar+baz#doc3");
 $newUri = $modifier->__invoke($uri);
 echo $newUri; //display "http://example.com/test.php?foo=bar%20baz&kingkong=toto#doc3"
-~~~
+```
 
 ### Methods
 
@@ -64,7 +64,7 @@ echo $newUri; //display "http://example.com/test.php?foo=bar%20baz&kingkong=toto
 
 The sorting algorithm can be change at any given time. By default if none is provided. The sorting is done using PHP's `ksort` sort flag parameters. But you can also provide a callable as sorting mechanism using the `withAlgorithm` method.
 
-~~~php
+```php
 <?php
 
 use League\Uri\Schemes\Http;
@@ -79,23 +79,23 @@ $altModifier = $modifier->withAlgorithm(function ($value1, $value2) {
 });
 $altUri = $altModifier->__invoke($uri);
 echo $altUri; //display "http://example.com/test.php?foo=bar%20baz&kingkong=toto#doc3"
-~~~
+```
 
 ## Merging query string
 
 ### Description
 
-~~~php
+```php
 <?php
 
 public MergeQuery::__construct(string $query)
-~~~
+```
 
 Merges a submitted query string to the URI object to be modified
 
 ### Example
 
-~~~php
+```php
 <?php
 
 use League\Uri\Schemes\Http;
@@ -105,7 +105,7 @@ $uri = Http::createFromString("http://example.com/test.php?kingkong=toto&foo=bar
 $modifier = new MergeQuery('kingkong=godzilla&toto');
 $newUri = $modifier->__invoke($uri);
 echo $newUri; //display "http://example.com/test.php?kingkong=godzilla&foo=bar%20baz&&toto#doc3"
-~~~
+```
 
 ### Methods
 
@@ -113,7 +113,7 @@ echo $newUri; //display "http://example.com/test.php?kingkong=godzilla&foo=bar%2
 
 At any given time you can create a new modifier with another query string to merge using the `withQuery` method.
 
-~~~php
+```php
 <?php
 
 use League\Uri\Schemes\Http;
@@ -126,23 +126,23 @@ echo $newUri; //display "http://example.com/test.php?kingkong=godzilla&foo=bar%2
 $altModifier = $modifier->withQuery('foo=1');
 $altUri = $altModifier->__invoke($uri);
 echo $altUri; //display "http://example.com/test.php?kingkong=toto&foo=1#doc3"
-~~~
+```
 
 ## Removing query keys
 
 ### Description
 
-~~~php
+```php
 <?php
 
 public RemoveQueryKeys::__construct(array $keys = [])
-~~~
+```
 
 Removes query keys from the current URI path.
 
 ### Examples
 
-~~~php
+```php
 <?php
 
 use League\Uri\Schemes\Http;
@@ -152,7 +152,7 @@ $uri = Http::createFromString("http://example.com/test.php?kingkong=toto&foo=bar
 $modifier = new RemoveQueryKeys(["foo"]);
 $newUri = $modifier->__invoke($uri);
 echo $newUri; //display "http://example.com/test.php?kingkong=toto#doc3"
-~~~
+```
 
 ### Methods
 
@@ -160,7 +160,7 @@ echo $newUri; //display "http://example.com/test.php?kingkong=toto#doc3"
 
 You can update the keys chosen by using the `withKeys` method
 
-~~~php
+```php
 <?php
 
 use League\Uri\Schemes\Http;
@@ -173,17 +173,17 @@ echo $newUri; //display "http://example.com/test.php?kingkong=toto#doc3"
 $altModifier = $modifier->withKeys(["kingkong"]);
 $altUri = $altModifier->__invoke($uri);
 echo $altUri; //display "http://example.com/test.php?foo=bar%20baz#doc3"
-~~~
+```
 
 ## Filtering query key/values
 
 ### Description
 
-~~~php
+```php
 <?php
 
 public FilterQuery::__construct(callable $callable, int $flag = 0)
-~~~
+```
 
 ### Parameters
 
@@ -208,7 +208,7 @@ For Backward compatibility with PHP5.5 which lacks these flags constant you can 
 
 Filter selected query keys and/or values from the current URI path to keep.
 
-~~~php
+```php
 <?php
 
 use League\Uri\Schemes\Http;
@@ -222,7 +222,7 @@ $uriString = "http://example.com/test.php?kingkong=toto&foo=bar+baz#doc3";
 $uri = Http::createFromString($uriString);
 $modifier = new FilterQuery($filter, Collection::FILTER_USE_KEY);
 echo $newUri; //display "http://example.com/test.php?foo=bar%20baz#doc3"
-~~~
+```
 
 ### Methods
 
@@ -233,7 +233,7 @@ You can update the URI modifier using:
 - `withCallable` method to alter the filtering function;
 - `withFlag` method to alter the filtering flag;
 
-~~~php
+```php
 <?php
 
 use League\Uri\Schemes\Http;
@@ -250,4 +250,4 @@ $altModifier = $modifier->withCallable(function ($value) {
 })->withFlag(Collection::FILTER_USE_VALUE');
 $altUri = $altModifier->__invoke($uri);
 echo $altUri; //display "http://example.com/test.php?kingkong=toto#doc3"
-~~~
+```

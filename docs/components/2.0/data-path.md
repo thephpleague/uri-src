@@ -14,10 +14,10 @@ but also provide specific methods to work with Data URI paths.
 
 ## Instantiation using the constructor
 
-~~~php
+```php
 <?php
 public DataPath::__construct(?string $content = null): void
-~~~
+```
 
 <p class="message-notice">submitted string is normalized to be <code>RFC3986</code> compliant.</p>
 
@@ -27,28 +27,28 @@ public DataPath::__construct(?string $content = null): void
 
 A string or an PHP object exposing a `__toString` method can be used to instantiate a new object with the following named constructor.
 
-~~~php
+```php
 <?php
 
 use League\Uri\Components\DataPath;
 
 $path = DataPath::createFromString();
 $path->getContent(); //returns 'text/plain;charset=us-ascii,'
-~~~
+```
 
 ## Instantiation using a file path
 
 <p class="message-warning">The named constructor <code>createFromPath</code> is deprecated starting with version <code>2.3.0</code>. You should use the <code>createFromFilePath</code> named constructor instead.</p>
 
-~~~php
+```php
 <?php
 public static function DataPath::createFromFilePath(string $path): self
 public static function DataPath::createFromPath(string $path): self
-~~~
+```
 
 Because data URI represents files you can also instantiate a new data URI object from a file path using the `createFromPath` named constructor.
 
-~~~php
+```php
 <?php
 
 use League\Uri\Components\DataPath;
@@ -56,7 +56,7 @@ use League\Uri\Components\DataPath;
 $path = DataPath::createFromFilePath('path/to/my/png/image.png');
 echo $uri; //returns 'image/png;charset=binary;base64,...'
 //where '...' represent the base64 representation of the file
-~~~
+```
 
 If the file is not readable or accessible a `League\Uri\Components\Exception` exception will be thrown. The class uses PHP's `finfo` class to detect the required mediatype as defined in `RFC2045`.
 
@@ -72,7 +72,7 @@ The DataPath class exposes the following specific methods:
 
 Each of these methods return a string. This string can be empty if the data where no supplied when constructing the URI.
 
-~~~php
+```php
 <?php
 
 use League\Uri\Components\DataPath ;
@@ -86,7 +86,7 @@ $path->isBinaryData(); //returns false
 
 $binary_path = DataPath::createFromPath('path/to/my/png/image.png');
 $binary_path->isBinaryData(); //returns true
-~~~
+```
 
 ## Modifying the path properties
 
@@ -96,7 +96,7 @@ Since we are dealing with a data and not just a URI, the only property that can 
 
 To set new parameters you should use the `withParameters` method:
 
-~~~php
+```php
 <?php
 
 use League\Uri\Components\DataPath;
@@ -104,7 +104,7 @@ use League\Uri\Components\DataPath;
 $path = new DataPath('text/plain;charset=us-ascii,Hello%20World%21');
 $newPath = $path->withParameters('charset=utf-8');
 echo $newPath; //returns 'text/plain;charset=utf-8,Hello%20World%21'
-~~~
+```
 
 <p class="message-notice">Of note the data should be urlencoded if needed.</p>
 
@@ -112,7 +112,7 @@ echo $newPath; //returns 'text/plain;charset=utf-8,Hello%20World%21'
 
 Another manipulation is to transcode the data from ASCII to is base64 encoded (or binary) version. If no conversion is possible the former object is returned otherwise a new valid data uri object is created.
 
-~~~php
+```php
 <?php
 
 use League\Uri\Components\DataPath;
@@ -122,7 +122,7 @@ $path->isBinaryData(); // return false;
 $newPath = $path->toBinary();
 $newPath->isBinaryData(); //return true;
 $newPath->toAscii() == $path; //return true;
-~~~
+```
 
 ## Saving the data path
 
@@ -135,7 +135,7 @@ By default the open mode is set to `w`. If for any reason the file is not access
 
 The method returns the `SplFileObject` object used to save the data-uri data for further analysis/manipulation if you want.
 
-~~~php
+```php
 <?php
 
 use League\Uri\Components\DataPath;
@@ -143,4 +143,4 @@ use League\Uri\Components\DataPath;
 $path = DataPath::createFromPath('path/to/my/file.png');
 $file = $uri->save('path/where/to/save/my/image.png');
 //$file is a SplFileObject which point to the newly created file;
-~~~
+```

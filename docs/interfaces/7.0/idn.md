@@ -4,8 +4,7 @@ title: IDN - Domain Internationalization
 description: Helpers to safely encode and/or decode internationalized domain names.
 ---
 
-IDN Conversion
-===========
+# IDN Conversion
 
 In order to safely translate a domain name into it's unicode representation and vice versa,
 we need a tool to correctly report the conversion results. To do so the package provides an

@@ -4,8 +4,7 @@ title: URLSearchParams implementation in PHP
 description: The URLSearchParams class enable query string creation and manipulation in compliance with the WHATWG URL specification.
 ---
 
-URLSearchParams
-=======
+# URLSearchParams
 
 ## Contracts
 
@@ -91,7 +90,7 @@ While the class implements all the methods define in the RFC, the following meth
 - `URLSearchParams::isNotEmpty`
 - `URLSearchParams::uniqueKeyCount` new in version `7.5.0`
 
-~~~php
+```php
 use League\Uri\Components\URLSearchParams;
 
 $params = new URLSearchParams('foo=bar&bar=baz+bar&foo=baz');
@@ -113,7 +112,7 @@ $params->get('foo'); //returns null
 $params->get('bar'); //returns "baz bar"
 $params->sort();
 echo $params->toString(); //returns "aha=true&aha=null&bar=baz+bar"
-~~~
+```
 
 <p class="message-notice">The <code>when</code> method is available since version <code>7.6.0</code></p>
 To ease building the instance, the `when` method is added to all components to conditionally create your component.

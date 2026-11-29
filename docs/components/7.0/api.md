@@ -4,8 +4,7 @@ title: URI components Common API
 description: An unified API to access all URI components 
 ---
 
-Common API
-=======
+# Common API
 
 The toolkit provides at the same time a unified way to access all URI
 components while exposing more specific methods to regularly used components like
@@ -19,7 +18,7 @@ To start, each URI component object can be instantiated from:
 - a URI or;
 - an authority, if the component is part of the authority string;
 
-~~~php
+```php
 use League\Uri\Components\Host;
 use League\Uri\Components\Path;
 use League\Uri\Components\Port;
@@ -31,14 +30,14 @@ Query::new('q=value')->value();              // displays 'q=value'
 Host::fromUri($uri)->value();                // displays 'example.com'
 Port::fromAuthority('example.com')->value(); // displays null
 Path::new()->value();                        // displays ''
-~~~
+```
 
 ## String Representations
 
 Because URI components can be formatted differently depending on the context, each object exposes
 different representations:
 
-~~~php
+```php
 use League\Uri\Components\Scheme;
 
 $uri = 'HtTp://john@bébé.be:23#fragment';
@@ -47,7 +46,7 @@ $scheme = Scheme::fromUri($uri);
 echo $scheme->value();           //displays 'http'
 echo $scheme->toString();        //displays 'http'
 echo $scheme->getUriComponent(); //displays 'http:'
-~~~
+```
 
 The `value()` method returns the normalized and RFC3986 encoded string version of the component or `null` if not value exists
 while the `getUriComponent()` returns the URI component value cast as a string with its optional delimiter if it exists.
@@ -63,7 +62,7 @@ an explicit `toString()` method to cast the URI component to a string.
 
 Equivalence between two components is based on the `getUriComponent()` method for each component.
 
-~~~php
+```php
 use League\Uri\Components\Domain;
 use League\Uri\Components\Query;
 
@@ -77,7 +76,7 @@ $query = Query::fromUri($uri);
 $host->equals($query);           // returns false
 $host->equals('bébé.be');        // returns true
 $host->equals('xn--bb-bjab.be'); // returns true
-~~~
+```
 
 ## Helper Methods
 

@@ -4,8 +4,7 @@ title: URI Query string parser
 description: a URI query parser and builder in PHP. 
 ---
 
-Query Parser and Builder
-=======
+# Query Parser and Builder
 
 The `League\Uri\QueryString` is a PHP URI query parser and builder.
 

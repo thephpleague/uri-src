@@ -11,14 +11,14 @@ redirect_from:
 
 To work with Http URIs you can use the `League\Uri\Schemes\Http` class. This class handles secure and insecure Http URI. In addition to the [defined named constructors](/uri/4.0/uri/instantiation/#uri-instantiation), the `Http` class can be instantiated using the server variables.
 
-~~~php
+```php
 <?php
 
 use League\Uri\Schemes\Http as HttpUri;
 
 //don't forget to provide the $_SERVER array
 $uri = HttpUri::createFromServer($_SERVER);
-~~~
+```
 
 <p class="message-warning">The method only relies on the server's safe parameters to determine the current URI. If you are using the library behind a proxy the result may differ from your expectation as no <code>$_SERVER['HTTP_X_*']</code> header is taken into account for security reasons.</p>
 
@@ -26,7 +26,7 @@ $uri = HttpUri::createFromServer($_SERVER);
 
 If a scheme is present and the scheme specific part of a Http URI is not empty the URI can not contain an empty authority. Thus, some Http URI modifications must be applied in a specific order to preserve the URI validation.
 
-~~~php
+```php
 <?php
 
 use League\Uri\Schemes\Http as HttpUri;
@@ -35,18 +35,18 @@ $uri = HttpUri::createFromString('http://uri.thephpleague.com/');
 echo $uri->withHost('')->withScheme('')->__toString();
 // will throw an InvalidArgumentException
 // you can not remove the Host if a scheme is present
-~~~
+```
 
 Instead you are required to proceed as below
 
-~~~php
+```php
 <?php
 
 use League\Uri\Schemes\Http as HttpUri;
 
 $uri = HttpUri::createFromString('http://uri.thephpleague.com/');
 echo $uri->withScheme('')->withHost('')->__toString(); //displays "/"
-~~~
+```
 
 <p class="message-notice">When an invalid URI object is created an <code>InvalidArgumentException</code> exception is thrown</p>
 
@@ -58,7 +58,7 @@ The `Http` class is compliant with PSR-7 `UriInterface` interface. This means th
 
 The Http URI class uses the specialized [HierarchicalPath](/uri/4.0/components/hierarchical-path/) class to represents its path. using PHP's magic `__get` method you can access the object path and get more informations about the underlying path.
 
-~~~php
+```php
 <?php
 
 use League\Uri\Schemes\Http as HttpUri;
@@ -68,4 +68,4 @@ echo $uri->path->getBasename();  //display 'http.md'
 echo $uri->path->getDirname();   //display '/uri/schemes'
 echo $uri->path->getExtension(); //display 'md'
 $uri->path->getSegments(); //returns an array representation of the path segments
-~~~
+```

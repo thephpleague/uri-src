@@ -3,8 +3,7 @@ layout: default
 title: IPv4 Normalizer
 ---
 
-IPv4 Normalizer
-=======
+# IPv4 Normalizer
 
 The `League\Uri\IPv4Normalizer` is a userland PHP IPv4 Host Normalizer.
 
@@ -21,8 +20,7 @@ echo $host; // returns 0
 echo $normalizedHost; // returns 0.0.0.0
 ```
 
-Usage
---------
+## Usage
 
 <p class="message-notice">The normalization algorithms uses the <a href="https://url.spec.whatwg.org/#concept-ipv4-parser">WHATWG rules</a> to parse and format IPv4 multiple string representations into a valid IPv4 decimal representation.</p>
 

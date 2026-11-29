@@ -12,10 +12,10 @@ work with Data URI paths.
 
 ## Instantiation
 
-~~~php
+```php
 <?php
 public static function DataPath::fromFileContents(Stringable|string $path): self
-~~~
+```
 
 Since data URI represents files content you can also instantiate a new data URI object from a file path
 using the `fromFileContents` named constructor. If the file or the submitted string is invalid,
@@ -25,7 +25,7 @@ The class uses PHP's `finfo` class to detect the required mediatype as defined i
 
 <p class="message-notice">submitted string is normalized to be <code>RFC3986</code> compliant.</p>
 
-~~~php
+```php
 <?php
 
 use League\Uri\Components\DataPath;
@@ -35,7 +35,7 @@ DataPath::new()->value(); //returns 'text/plain;charset=us-ascii,'
 echo DataPath::fromFileContents('path/to/my/png/image.png');
 //displays 'image/png;charset=binary;base64,...'
 //where '...' represent the base64 representation of the file
-~~~
+```
 
 ## Accessing Properties
 
@@ -49,7 +49,7 @@ The DataPath class exposes the following specific methods:
 
 Each of these methods return a string. This string can be empty if the data where no supplied when constructing the URI.
 
-~~~php
+```php
 $path = DataPath::new('text/plain;charset=us-ascii,Hello%20World%21');
 echo $path->getMediaType();  //returns 'text/plain;charset=us-ascii'
 echo $path->getMimeType();   //returns 'text/plain'
@@ -59,7 +59,7 @@ $path->isBinaryData();       //returns false
 
 $binaryPath = DataPath::fromFileContents('path/to/my/png/image.png');
 $binaryPath->isBinaryData(); //returns true
-~~~
+```
 
 ## Modifying Properties
 
@@ -69,11 +69,11 @@ Since we are dealing with a data and not just a URI, the only property that can 
 
 To set new parameters, you should use the `withParameters` method:
 
-~~~php
+```php
 $path = DataPath::new('text/plain;charset=us-ascii,Hello%20World%21');
 $newPath = $path->withParameters('charset=utf-8');
 echo $newPath; //returns 'text/plain;charset=utf-8,Hello%20World%21'
-~~~
+```
 
 <p class="message-notice">Of note, the data should be urlencoded if needed.</p>
 
@@ -81,14 +81,14 @@ echo $newPath; //returns 'text/plain;charset=utf-8,Hello%20World%21'
 
 Another manipulation is to transcode the data from ASCII to is base64 encoded (or binary) version. If no conversion is possible the former object is returned otherwise a new valid data uri object is created.
 
-~~~php
+```php
 $path = DataPath::new('text/plain;charset=us-ascii,Hello%20World%21');
 $path->isBinaryData(); // return false;
 $newPath = $path->toBinary();
 echo $newPath; // display 'text/plain;charset=us-ascii;base64,SGVsbG8gV29ybGQh'
 $newPath->isBinaryData(); // return true;
 $newPath->toAscii()->toString() === $path->toString(); // return true;
-~~~
+```
 
 ## Saving the Data
 
@@ -101,8 +101,8 @@ By default, the open mode is set to `w`. If for any reason the file is not acces
 
 The method returns the `SplFileObject` object used to save the data-uri data for further analysis/manipulation if you want.
 
-~~~php
+```php
 $path = DataPath::fromFileContents('path/to/my/file.png');
 $file = $path->save('path/where/to/save/my/image.png');
 //$file is a SplFileObject which point to the newly created file;
-~~~
+```

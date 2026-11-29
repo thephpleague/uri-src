@@ -14,9 +14,9 @@ This guide will help you migrate from a 6.x version to 7.0. It will only explain
 
 If you are using composer then you should update the `require` section of your `composer.json` file.
 
-~~~
+```text
 composer require league/uri:^7.0
-~~~
+```
 
 This will edit (or create) your `composer.json` file.
 
@@ -51,7 +51,7 @@ The `League\Uri\UriResolver` class is deprecated in favor of the `League\Uri\Bas
 
 Before:
 
-~~~php
+```php
 <?php
 
 use League\Uri\Uri;
@@ -64,11 +64,11 @@ $relativeUri = UriResolver::relativize($uri, $baseUri);
 echo $relativeUri; // display "/?foo=toto#~typo
 echo UriResolver::resolve($relativeUri, $baseUri);
 // display 'http://www.example.com/?foo=toto#~typo'
-~~~
+```
 
 After:
 
-~~~php
+```php
 <?php
 
 use League\Uri\BaseUri;
@@ -80,13 +80,13 @@ $relativeUri = $baseUri->relativize($uri);
 echo $relativeUri; // display "/?foo=toto#~typo
 echo $baseUri->resolve($relativeUri);
 // display 'http://www.example.com/?foo=toto#~typo'
-~~~
+```
 
 The `League\Uri\UriInfo` class is deprecated in favor of the `League\Uri\BaseUri` class:
 
 Before:
 
-~~~php
+```php
 <?php
 
 use League\Uri\Http;
@@ -101,11 +101,11 @@ UriInfo::isSameDocument(
 ); //returns true
 UriInfo::getOrigin(Uri::createFromString('blob:https://mozilla.org:443')); //returns 'https://mozilla.org'
 UriInfo::getOrigin(Http::createFromString('file:///usr/bin/php')); //returns null
-~~~
+```
 
 After:
 
-~~~php
+```php
 <?php
 
 use League\Uri\BaseUri;
@@ -115,7 +115,7 @@ BaseUri::from("/🍣🍺")->isNetworkPath(); //returns false
 BaseUri::from("example.com?foo=bar#🏳️‍🌈")->isSameDocument("exAMpLE.com?foo=bar#🍣🍺"); //returns true
 BaseUri::from(Uri::new('blob:https://mozilla.org:443'))->origin(); //returns BaseUri::from(Uri::new('https://mozilla.org'))
 BaseUri::from(Http::new('file:///usr/bin/php'))->origin(); //returns null
-~~~
+```
 
 All the static public methods are now attached to the `BaseUri` as method to the instantiated object.
 

@@ -12,11 +12,11 @@ The library provides a `Scheme` class to ease scheme creation and manipulation.
 
 ### Using the default constructor
 
-~~~php
+```php
 <?php
 
 public function __contruct($scheme = null)
-~~~
+```
 
 The constructor accepts:
 
@@ -25,7 +25,7 @@ The constructor accepts:
 
 #### Example
 
-~~~php
+```php
 <?php
 
 use League\Uri\Components\Scheme;
@@ -39,7 +39,7 @@ $scheme = new Scheme();
 echo $scheme->getContent();      //display null
 echo $scheme;                    //display ''
 echo $scheme->getUriComponent(); //display ''
-~~~
+```
 
 <p class="message-warning">If the submitted value is not a valid an <code>InvalidArgumentException</code> exception is thrown.</p>
 
@@ -49,14 +49,14 @@ echo $scheme->getUriComponent(); //display ''
 
 You can access a `Scheme` object with an already instantiated Uri object.
 
-~~~php
+```php
 <?php
 
 use League\Uri\Schemes\Http as HttpUri;
 
 $uri = HttpUri::createFromString('http://uri.thephpleague.com:82');
 $scheme = $uri->scheme; // $scheme is a League\Uri\Components\Scheme object;
-~~~
+```
 
 ## Properties and Methods
 

@@ -4,8 +4,7 @@ title: URI component encoder and decoder
 description: Helpers to safely encode and/or decode URI and URI components
 ---
 
-URI component encoder and decoder
-=======
+# URI component encoder and decoder
 
 To safely encode and/or decode a URI component, we need a tool to correctly perform the conversion.
 To do so, the package provides an enhanced OOP wrapper around PHP's `rawurlencode` and `rawurldecode` functions

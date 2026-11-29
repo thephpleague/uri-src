@@ -15,9 +15,9 @@ This guide will help you migrate from a 4.x version to 5.0. It will only explain
 
 If you are using composer then you should update the require section of your `composer.json` file.
 
-~~~
+```text
 composer require league/uri:^5.0
-~~~
+```
 
 This will edit (or create) your `composer.json` file.
 
@@ -33,18 +33,18 @@ all the magic getter methods have been removed from the URI and/or URI component
 
 Before:
 
-~~~php
+```php
 <?php
 
 use League\Uri\Schemes\Http;
 
 $uri = Http::createFromString('http://uri.thephpleague.com/upgrading/');
 $uri->path; //returns a League\Uri\Components\HierarchicalPath object
-~~~
+```
 
 After:
 
-~~~php
+```php
 <?php
 
 use League\Uri\Components\HierarchicalPath;
@@ -55,7 +55,7 @@ $uri->path; //triggers an exception
 
 $path = new HierarchicalPath($uri->getPath());
  //$path is a League\Uri\Components\HierarchicalPath object
-~~~
+```
 
 ## Uri Parser
 
@@ -63,7 +63,7 @@ The `League\Uri\UriParser` class is renamed `League\Uri\Parser`
 
 Before:
 
-~~~php
+```php
 <?php
 
 use League\Uri\UriParser;
@@ -71,11 +71,11 @@ use League\Uri\UriParser;
 $uri = 'http://uri.thephpleague.com/5.0/';
 $parser = new UriParser();
 $components = $parser($uri);
-~~~
+```
 
 After:
 
-~~~php
+```php
 <?php
 
 use League\Uri\Parser;
@@ -83,15 +83,15 @@ use League\Uri\Parser;
 $uri = 'http://uri.thephpleague.com/5.0/';
 $parser = new Parser();
 $components = $parser($uri);
-~~~
+```
 
 ## Uri Formatter
 
-The `League\Uri\Formatter` class is moved under the  `League\Uri\Modifiers` namespace. The setter methods have been simplified to allow better formatting.
+The `League\Uri\Formatter` class is moved under the `League\Uri\Modifiers` namespace. The setter methods have been simplified to allow better formatting.
 
 Before:
 
-~~~php
+```php
 <?php
 
 use League\Uri\Formatter;
@@ -100,11 +100,11 @@ $formatter = new Formatter();
 $formatter->setHostEncoding(Formatter::HOST_AS_ASCII);
 $formatter->setQueryEncoding(PHP_QUERY_RFC3986);
 ...
-~~~
+```
 
 After:
 
-~~~php
+```php
 <?php
 
 use League\Uri\Modifiers\Formatter;
@@ -112,7 +112,7 @@ use League\Uri\Modifiers\Formatter;
 $formatter = new Formatter();
 $formatter->setEncoding(Formatter::RFC3986_ENCODING);
 ...
-~~~
+```
 
 ## Query Parser
 
@@ -120,7 +120,7 @@ The `League\Uri\QueryParser` class is removed. All its methods have been attache
 
 Before:
 
-~~~php
+```php
 <?php
 
 use League\Uri\QueryParser;
@@ -128,18 +128,18 @@ use League\Uri\QueryParser;
 $parser = new QueryParser();
 $pairs = $parser->parse('foo=bar&baz');
 $query = $parser->build($pairs);
-~~~
+```
 
 After:
 
-~~~php
+```php
 <?php
 
 use League\Uri\Components\Query;
 
 $pairs = Query::parse('foo=bar&baz');
 $query = Query::build($pairs);
-~~~
+```
 
 ## Uri Middlewares
 
@@ -147,7 +147,7 @@ Starting with version 5.0, middlewares are now coded against an interface. To co
 
 Before:
 
-~~~php
+```php
 <?php
 
 use League\Uri\Modifiers\Pipeline;
@@ -158,11 +158,11 @@ $callable = function ($uri) {
 
 $pipeline = (new Pipeline())->pipe($callable);
 ...
-~~~
+```
 
 After:
 
-~~~php
+```php
 <?php
 
 use League\Uri\Modifiers\CallableAdapter;
@@ -174,13 +174,13 @@ $callable = function ($uri) {
 
 $pipeline = (new Pipeline())->pipe(new CallableAdapter($callable));
 ...
-~~~
+```
 
 The same goes with the Pipeline constructor.
 
 Before:
 
-~~~php
+```php
 <?php
 
 use League\Uri\Modifiers\Pipeline;
@@ -189,11 +189,11 @@ $pipeline = new Pipeline([function ($uri) {
     return $uri->withHost('thephpleague.com');
 })];
 ...
-~~~
+```
 
 After:
 
-~~~php
+```php
 <?php
 
 use League\Uri\Modifiers\Pipeline;
@@ -202,13 +202,13 @@ $pipeline = new Pipeline([new CallableAdapter(function ($uri) {
     return $uri->withHost('thephpleague.com');
 }))];
 ...
-~~~
+```
 
 ## Uri Component interfaces
 
 Each component used to have a specific interface located under the `League\Uri\Interfaces`. Starting with the new release, all specific interfaces for each component have been remove. The only remaining interfaces are:
 
-- `League\Uri\Components\EncodingInterface`:  which holds the encoding constants.
+- `League\Uri\Components\EncodingInterface`: which holds the encoding constants.
 - `League\Uri\Components\ComponentInterface`: The default interface for each URI component object which extends the `EncodingInterface` interface.
 
 The following classes are removed:
@@ -222,25 +222,25 @@ You can no longer instantiate a Host object using the raw IP representation. Ins
 
 Before:
 
-~~~php
+```php
 <?php
 
 use League\Uri\Components\Host;
 
 $host = new Host('::1');
 echo $host; //display '[::1]'
-~~~
+```
 
 After:
 
-~~~php
+```php
 <?php
 
 use League\Uri\Components\Host;
 
 $host = new Host('::1'); //triggers an Exception
 echo Host::createFromIp('::1'); //display '[::1]'
-~~~
+```
 
 The following methods have been removed:
 
@@ -249,7 +249,7 @@ The following methods have been removed:
 
 Before:
 
-~~~php
+```php
 <?php
 
 use League\Uri\Components\Host;
@@ -258,11 +258,11 @@ $host = new Host('bébé.be');
 echo $host; //display 'bébé.be'
 $rfc3986_host = $host->toAscii(); // is a League\Uri\Components\Host object
 echo $rfc3986_host; // display 'xn--bb-bjab.be'
-~~~
+```
 
 After:
 
-~~~php
+```php
 <?php
 
 use League\Uri\Components\Host;
@@ -270,7 +270,7 @@ use League\Uri\Components\Host;
 $host = new Host('bébé.be');
 echo $host; // display 'xn--bb-bjab.be'
 echo $host->getContent(Host::RFC3987_ENCODING); //display 'bébé.be
-~~~
+```
 
 All methods interacting with the host label accept negative offset:
 
@@ -282,7 +282,7 @@ The returned value of `Host::getLabel`, if it exists, is the RFC3987 representat
 
 Before:
 
-~~~php
+```php
 <?php
 
 use League\Uri\Components\Host;
@@ -291,11 +291,11 @@ $host = new Host('bébé.be');
 echo $host->getLabel(-1, 'toto'); //display 'toto';
 $new_host = $host->replaceLabel(-1, 'baby');
 echo $new_host; // display 'bébé.be'
-~~~
+```
 
 After:
 
-~~~php
+```php
 <?php
 
 use League\Uri\Components\Host;
@@ -304,31 +304,31 @@ $host = new Host('bébé.be');
 echo $host->getLabel(-1, 'toto'); //display 'bébé';
 $new_host = $host->replaceLabel(-1, 'baby');
 echo $new_host; // display 'baby.be'
-~~~
+```
 
 `Host::without` is renamed `Host::withoutLabels` and is more strict. Submitting an array that contains anything else than a integer will trigger a exception.
 
 Before:
 
-~~~php
+```php
 <?php
 
 use League\Uri\Components\Host;
 
 $host = new Host('thephpleague.com');
 echo $host->without(['com']); //display 'thephpleague.com';
-~~~
+```
 
 After:
 
-~~~php
+```php
 <?php
 
 use League\Uri\Components\Host;
 
 $host = new Host('thephpleague.com');
 echo $host->withoutLabels(['com']); //throw an InvalidArgumentException exception;
-~~~
+```
 
 ## HierarchicalPath
 
@@ -336,7 +336,7 @@ The `HierarchicalPath::createFromSegments` will always take into account the sec
 
 Before:
 
-~~~php
+```php
 <?php
 
 use League\Uri\Components\HierarchicalPath;
@@ -347,11 +347,11 @@ $path = HierarchicalPath::createFromSegments(
 );
 $path->isAbsolute(); //return true;
 echo $path; //display '/path/to/here';
-~~~
+```
 
 After:
 
-~~~php
+```php
 <?php
 
 use League\Uri\Components\HierarchicalPath;
@@ -362,7 +362,7 @@ $path = HierarchicalPath::createFromSegments(
 );
 $path->isAbsolute(); //return false;
 echo $path; //display 'path/to/here';
-~~~
+```
 
 The `HierarchicalPath::hasKey` method has been removed as it was redundant with how `HierarchicalPath::getSegment` works.
 
@@ -374,7 +374,7 @@ All methods interacting with the path segment offset accept negative offset:
 
 Before:
 
-~~~php
+```php
 <?php
 
 use League\Uri\Components\HierarchicalPath;
@@ -383,11 +383,11 @@ $path = new HierarchicalPath('/path/to/the/sky');
 echo $path->getSegment(-1, 'toto'); //display 'toto';
 $new_path = $path->replace(-1, 'sea');
 echo $new_path; // display '/path/to/the/sky'
-~~~
+```
 
 After:
 
-~~~php
+```php
 <?php
 
 use League\Uri\Components\HierarchicalPath;
@@ -396,31 +396,31 @@ $path = new HierarchicalPath('/path/to/the/sky');
 echo $path->getSegment(-1, 'toto'); //display 'sky';
 $new_path = $path->replaceSegment(-1, 'sea');
 echo $new_path; // display '/path/to/the/sea'
-~~~
+```
 
 `HierarchicalPath::without` is renamed `HierarchicalPath::withoutSegments` and is more strict. Submitting an array that contains anything else than a integer will trigger a exception.
 
 Before:
 
-~~~php
+```php
 <?php
 
 use League\Uri\Components\HierarchicalPath;
 
 $path = new HierarchicalPath('/path/to/the/sky');
 echo $path->without(['path']); //display '/path/to/the/sky';
-~~~
+```
 
 After:
 
-~~~php
+```php
 <?php
 
 use League\Uri\Components\HierarchicalPath;
 
 $path = new HierarchicalPath('/path/to/the/sky');
 echo $path->withoutSegments(['path']); //throw an InvalidArgumentException exception;
-~~~
+```
 
 ## Query
 
@@ -428,46 +428,46 @@ echo $path->withoutSegments(['path']); //throw an InvalidArgumentException excep
 
 Before:
 
-~~~php
+```php
 <?php
 
 use League\Uri\Components\Query;
 
 $query = new Query('foo=bar&baz');
 echo $query->without([1]); //display 'foo=bar&baz';
-~~~
+```
 
 After:
 
-~~~php
+```php
 <?php
 
 use League\Uri\Components\Query;
 
 $query = new Query('foo=bar&baz');
 echo $query->withoutPairs([1]); //throw an InvalidArgumentException exception;
-~~~
+```
 
 The `Query::getValue` method is renamed `Query::getPair` for consistency with the other URI components object.
 
 Before:
 
-~~~php
+```php
 <?php
 
 use League\Uri\Components\Query;
 
 $query = new Query('foo=bar&baz');
 echo $query->getValue('bar', 'default'); //display 'default';
-~~~
+```
 
 After:
 
-~~~php
+```php
 <?php
 
 use League\Uri\Components\Query;
 
 $query = new Query('foo=bar&baz');
 echo $query->getPair('bar', 'default'); //display 'default';
-~~~
+```

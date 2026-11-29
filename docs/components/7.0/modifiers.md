@@ -4,8 +4,7 @@ title: URI partial modifiers
 description: The Modifier enables modifying URI objects in a compliant and standard way.
 ---
 
-Universal URI Modifier
-=======
+# Universal URI Modifier
 
 ## Universal Modifier
 
@@ -16,7 +15,7 @@ In PHP, performing such partial updates can quickly become complex and error-pro
 For example, the following illustrates how to update the query string of an
 existing URI object:
 
-~~~php
+```php
 $uriString = "http://www.example.com?fo.o=toto#~typo";
 $queryToMerge = 'fo.o=bar&taz=';
 $uri = new GuzzleHttp\Psr7\Uri($uriString);
@@ -30,11 +29,11 @@ $newUri = $uri->withQuery($query);
 
 echo $newUri::class; // display GuzzleHttp\Psr7\Uri
 echo $newUri; // display http://www.example.com?fo_o=bar&taz=#~typo
-~~~
+```
 
 In contrast, using the provided `League\Uri\Modifier::mergeQuery` modifier the code becomes
 
-~~~php
+```php
 $uriString = "http://www.example.com?fo.o=toto#~typo";
 $queryToMerge = 'fo.o=bar&taz=';
 $uri = new GuzzleHttp\Psr7\Uri($uriString);
@@ -45,7 +44,7 @@ $newUri = League\Uri\Modifier::wrap($uri)
 
 echo $newUri::class; // display GuzzleHttp\Psr7\Uri
 echo $newUri; // display http://www.example.com?fo.o=bar&taz=#~typo
-~~~
+```
 
 In addition to merging the query, `mergeQuery` has:
 
@@ -122,7 +121,7 @@ The `Modifier` class is immutable, and each modification method returns
 a new `Modifier` instance. This means you can seamlessly chain multiple
 calls together, resulting in cleaner and more expressive code.
 
-~~~php
+```php
 <?php
 
 use League\Uri\Components\FragmentDirectives\TextDirective;
@@ -139,7 +138,7 @@ $uri = Modifier::wrap(new Url('https://www.mypoems.net/the-book-of-mwana-kupona/
 echo $uri::class, PHP_EOL; // displays Uri\WhatWg\Url
 echo $uri->toAsciiString(), PHP_EOL;
 // displays "https://africanpoems.net/epic/the-book-of-mwana-kupona/#:~:text=Negema%20wangu%20binti,neno%20lema%20kukwambia."
-~~~
+```
 
 ### Context Aware Changes
 
@@ -368,7 +367,7 @@ the rules governing parsing and building query string.</p>
 
 Change the full query component.
 
-~~~php
+```php
 use League\Uri\Modifier;
 
 echo Modifier::wrap("https://example.com/?kingkong=toto&foo=bar%20baz&kingkong=ape")
@@ -376,7 +375,7 @@ echo Modifier::wrap("https://example.com/?kingkong=toto&foo=bar%20baz&kingkong=a
     ->unwrap()
     ->getQuery(); 
 //display "foo=bar"
-~~~
+```
 
 ### Modifier::encodeQuery
 
@@ -385,7 +384,7 @@ echo Modifier::wrap("https://example.com/?kingkong=toto&foo=bar%20baz&kingkong=a
 Change the encoding of the query string. You can either specify one of PHP's constant between `PHP_QUERY_RFC1738` and
 `PHP_QUERY_RFC3986`
 
-~~~php
+```php
 use League\Uri\Modifier;
 
 echo Modifier::wrap("https://example.com/?kingkong=toto&foo=bar%20baz&kingkong=ape")
@@ -393,11 +392,11 @@ echo Modifier::wrap("https://example.com/?kingkong=toto&foo=bar%20baz&kingkong=a
     ->unwrap()
     ->getQuery(); 
 //display "kingkong=toto&kingkong=ape&foo=bar+baz"
-~~~
+```
 
 or for more specific conversions you can provide a `League\Uri\KeyValuePair\Converter` class.
 
-~~~php
+```php
 use League\Uri\KeyValuePair\Converter as KeyValuePairConverter;
 use League\Uri\Modifier;
 use Nyholm\Psr7\Uri;
@@ -416,13 +415,13 @@ Modifier::wrap(new Uri('https://example.com?foo[2]=bar#fragment'))
     ->unwrap()
     ->getQuery();
 //display "foo%5B2%5D=bar;url=https://example.com?foo%5B2%5D%3Dbar%23fragment"
-~~~
+```
 
 ### Modifier::sortQuery
 
 Sorts the query according to its key values. The sorting rules are the same uses by WHATWG `URLSearchParams::sort` method.
 
-~~~php
+```php
 use League\Uri\Modifier;
 
 echo Modifier::wrap("http://example.com/?kingkong=toto&foo=bar%20baz&kingkong=ape")
@@ -430,46 +429,46 @@ echo Modifier::wrap("http://example.com/?kingkong=toto&foo=bar%20baz&kingkong=ap
     ->unwrap()
     ->getQuery(); 
 //display "kingkong=toto&kingkong=ape&foo=bar%20baz"
-~~~
+```
 
 ### Modifier::mergeQuery
 
 Merges a submitted query string to the URI object to be modified. When merging two query strings with the same key value the submitted query string value takes precedence over the URI query string value.
 
-~~~php
+```php
 $uri = Http::new("http://example.com/test.php?kingkong=toto&foo=bar+baz#doc3");
 echo Modifier::wrap($uri)
     ->mergeQuery('kingkong=godzilla&toto')
     ->unwrap()
     ->getQuery();
 //display "kingkong=godzilla&foo=bar%20baz&toto"
-~~~
+```
 
 ### Modifier::prependQuery
 
 Prepends a submitted query string to the URI object to be modified. When prepending two query strings with the same key value the submitted query string value is added to the return query string without modifying the URI query string value.
 
-~~~php
+```php
 $uri = Http::new("http://example.com/test.php?kingkong=toto&foo=bar+baz#doc3")
 echo Modifier::wrap($uri)
     ->prependQuery('kingkong=godzilla&toto')
     ->unwrap()
     ->getQuery();
 //display "kingkong=godzilla&kingkong=toto&foo=bar%20baz&toto"
-~~~
+```
 
 ### Modifier::appendQuery
 
 Appends a submitted query string to the URI object to be modified. When appending two query strings with the same key value the submitted query string value is added to the return query string without modifying the URI query string value.
 
-~~~php
+```php
 $uri = Http::new("http://example.com/test.php?kingkong=toto&foo=bar+baz#doc3")
 echo Modifier::wrap($uri)
     ->appendQuery('kingkong=godzilla&toto')
     ->unwrap()
     ->getQuery();
 //display "kingkong=toto&kingkong=godzilla&foo=bar%20baz&toto"
-~~~
+```
 
 ### Modifier::appendQueryPairs
 
@@ -477,14 +476,14 @@ Appends a query pairs to the URI object to be modified. When appending two query
 the same key value the submitted query string value is added to the return query
 string without modifying the URI query string value.
 
-~~~php
+```php
 $uri = Http::new("http://example.com/test.php?kingkong=toto&foo=bar+baz#doc3")
 echo Modifier::wrap($uri)
     ->appendQueryPairs([['kingkong', 'godzilla'], ['toto', null]])
     ->unwrap()
     ->getQuery();
 //display "kingkong=toto&kingkong=godzilla&foo=bar%20baz&toto"
-~~~
+```
 
 ### Modifier::appendQueryParameters
 
@@ -492,27 +491,27 @@ Appends a query PHP parameters to the URI object to be modified. When appending 
 with the same key value the submitted query string value is added to the return query
 string without modifying the URI query string value.
 
-~~~php
+```php
 $uri = Http::new("http://example.com/test.php?kingkong=toto&foo=bar+baz#doc3")
 echo Modifier::wrap($uri)
     ->appendQueryParameters(['kingkong' => 'godzilla', 'toto' => ''])
     ->unwrap()
     ->getQuery();
 //display "kingkong=toto&kingkong=godzilla&foo=bar%20baz&toto="
-~~~
+```
 
 ### Modifier::removeQueryPairs
 
 Removes query pairs from the current URI query string by providing the pairs key.
 
-~~~php
+```php
 $uri = "http://example.com/test.php?kingkong=toto&foo=bar+baz&bar=baz#doc3";
 $modifier = Modifier::wrap($uri);
 $newUri = $modifier->removeQueryPairs('foo', 'bar');
 
 echo $modifier->unwrap()->getQuery(); //display "kingkong=toto&foo=bar+baz&bar=baz"
 echo $newUri->unwrap()->getQuery();   //display "kingkong=toto"
-~~~
+```
 
 ### Modifier::removeQueryParameters
 
@@ -520,14 +519,14 @@ echo $newUri->unwrap()->getQuery();   //display "kingkong=toto"
 
 Removes query params from the current URI query string by providing the param name. The removal preserves mangled key params.
 
-~~~php
+```php
 $uri = "http://example.com/test.php?kingkong=toto&fo.o=bar&fo_o=bar";
 $modifier = Modifier::wrap($uri);
 $newUri = $modifier->removeQueryParameters('fo.o');
 
 echo $modifier->unwrap()->getQuery(); //display "kingkong=toto&fo.o=bar&fo_o=bar
 echo $newUri->unwrap()->getQuery();   //display "kingkong=toto&fo_o=bar"
-~~~
+```
 
 ### Modifier::removeQueryParameterIndices
 
@@ -535,14 +534,14 @@ echo $newUri->unwrap()->getQuery();   //display "kingkong=toto&fo_o=bar"
 
 Removes query params numeric indices from the current URI query string. The removal preserves mangled key params.
 
-~~~php
+```php
 $uri = "http://example.com/test.php?kingkong[1]=toto&fkingkong[2]=toto";
 $modifier = Modifier::wrap($uri);
 $newUri = $modifier->removeQueryParameterIndices();
 
 echo $modifier->unwrap()->getQuery(); //display "kingkong%5B1%5D=toto&fkingkong%5B2%5D=toto"
 echo $newUri->unwrap()->getQuery();   //display "kingkong%5B%5D=toto&fkingkong%5B%5D=toto"
-~~~
+```
 
 ### Modifier::mergeQueryParameters
 
@@ -550,12 +549,12 @@ echo $newUri->unwrap()->getQuery();   //display "kingkong%5B%5D=toto&fkingkong%5
 
 Merge PHP query parameters with the current URI query string by providing the parameters. The addition preserves mangled key params.
 
-~~~php
+```php
 $uri = "http://example.com/test.php?kingkong=toto&fo.o=bar&fo_o=bar";
 $newUri = Modifier::wrap($uri)->mergeQueryParameters(['toto' => 'baz']);
 
 echo $newUri->unwrap()->getQuery(); //display "kingkong=tot&fo.o=bar&fo_o=bar&toto=baz"
-~~~
+```
 
 ### Modifier::mergeQueryPairs
 
@@ -563,12 +562,12 @@ echo $newUri->unwrap()->getQuery(); //display "kingkong=tot&fo.o=bar&fo_o=bar&to
 
 Merge query paurs with the current URI query string by providing the pairs.
 
-~~~php
+```php
 $uri = "http://example.com/test.php?kingkong=toto&fo.o=bar&fo_o=bar";
 $newUri = Modifier::wrap($uri)->mergeQueryPairs([['fo.o', 'champion']]);
 
 echo $newUri->unwrap()->getQuery(); //display "kingkong=toto&fo.o=champion&fo_o=bar"
-~~~
+```
 
 ### Modifier::replaceQueryPair
 
@@ -576,12 +575,12 @@ echo $newUri->unwrap()->getQuery(); //display "kingkong=toto&fo.o=champion&fo_o=
 
 Replace a single query pair from the current URI by providing its offset.
 
-~~~php
+```php
 $uri = "http://example.com/test.php?kingkong=toto&fo.o=bar&fo_o=bar";
 $newUri = Modifier::wrap($uri)->replaceQueryPair(1, 'name', 'john');
 
 echo $newUri->unwrap()->getQuery(); //display "kingkong=toto&name=john&fo_o=bar"
-~~~
+```
 
 <p class="message-info">Negative offsets are supported</p>
 <p class="message-warning">If the offset does not exist, a <code>ValueError</code> will be thrown</p>
@@ -592,12 +591,12 @@ echo $newUri->unwrap()->getQuery(); //display "kingkong=toto&name=john&fo_o=bar"
 
 Replace a single query parameter from the current URI by providing its name.
 
-~~~php
+```php
 $uri = "http://example.com/test.php?kingkong=toto&fo.o=bar&fo_o=bar";
 $newUri = Modifier::wrap($uri)->replaceQueryParameter('fo.o', ['name' => 'john']);
 
 echo $newUri->unwrap()->getQuery(); //display "kingkong=toto&fo.o%5Bname%5D=john&fo_o=bar"
-~~~
+```
 
 <p class="message-warning">If the name does not exist, a <code>ValueError</code> will be thrown</p>
 
@@ -607,12 +606,12 @@ echo $newUri->unwrap()->getQuery(); //display "kingkong=toto&fo.o%5Bname%5D=john
 
 Redact query pair from the current URI by providing its offset.
 
-~~~php
+```php
 $uri = "http://example.com/test.php?kingkong=toto&fo.o=bar&fo_o=bar";
 $newUri = Modifier::wrap($uri)->redactQueryPairs('kingkong');
 
 echo $newUri->unwrap()->getQuery(); //display "kingkong=*****&name=john&fo_o=bar"
-~~~
+```
 
 <p class="message-warning">If the offset does not exist, no modification is applied</p>
 
@@ -626,7 +625,7 @@ The following methods update and normalize the URI host component according to t
 
 Change the full query component.
 
-~~~php
+```php
 use League\Uri\Modifier;
 
 echo Modifier::wrap("https://example.com/?kingkong=toto&foo=bar%20baz&kingkong=ape")
@@ -634,13 +633,13 @@ echo Modifier::wrap("https://example.com/?kingkong=toto&foo=bar%20baz&kingkong=a
     ->unwrap()
     ->getHost(); 
 //display "hello.be"
-~~~
+```
 
 ### Modifier::hostToAscii
 
 Converts the host into its ascii representation according to RFC3986:
 
-~~~php
+```php
 <?php
 
 use GuzzleHttp\Psr7\Uri;
@@ -651,7 +650,7 @@ $newUri = Modifier::wrap($uri)->hostToAscii()->unwrap();
 
 echo get_class($newUri); //display \GuzzleHttp\Psr7\Uri
 echo $newUri; //display "http://xn--oy2b35ckwhba574atvuzkc.com/to/the/sky/"
-~~~
+```
 
 <p class="message-warning">This method will have no effect on <strong>League URI objects</strong> as this conversion is done by default.</p>
 
@@ -659,7 +658,7 @@ echo $newUri; //display "http://xn--oy2b35ckwhba574atvuzkc.com/to/the/sky/"
 
 Converts the host into its idn representation according to RFC3986:
 
-~~~php
+```php
 <?php
 
 use GuzzleHttp\Psr7\Uri;
@@ -671,7 +670,7 @@ $newUri = Modifier::wrap($uri)->hostToUnicode();
 
 echo get_class($newUri); //display \GuzzleHttp\Psr7\Uri
 echo $newUri; //display "http://스타벅스코리아.com/to/the/sky/"
-~~~
+```
 
 <p class="message-warning">This method will have no effect on
 <strong>League URI objects</strong> because the object always transcode the host component
@@ -683,7 +682,7 @@ Normalizes the URI host content to an IPv4 dot-decimal notation if possible
 otherwise returns the uri instance unchanged. See the [IPv4 Converter documentation](/components/7.0/ipv4/)
 page for more information.
 
-~~~php
+```php
 <?php
 
 use League\Uri\Modifier;
@@ -691,7 +690,7 @@ use League\Uri\Modifier;
 $uri = 'http://0300.0250.0000.0001/path/to/the/sky.php';
 echo Modifier::wrap($uri)->hostToDecimal()->unwrap();
 //display 'http://192.168.0.1/path/to/the/sky.php'
-~~~
+```
 
 ### Modifier::hostToOctal
 
@@ -699,7 +698,7 @@ Normalizes the URI host content to an IPv4 dot-octal notation if possible
 otherwise returns the uri instance unchanged. See the [IPv4 Converter documentation](/components/7.0/ipv4/)
 page for more information.
 
-~~~php
+```php
 <?php
 
 use League\Uri\Modifier;
@@ -707,7 +706,7 @@ use League\Uri\Modifier;
 $uri = 'http://192.168.0.1/path/to/the/sky.php';
 echo Modifier::wrap($uri)->hostToOctal()->unwrap();
 //display 'http://0300.0250.0000.0001/path/to/the/sky.php'
-~~~
+```
 
 ### Modifier::hostToHexadecimal
 
@@ -715,7 +714,7 @@ Normalizes the URI host content to a IPv4 hexadecimal notation if possible
 otherwise returns the uri instance unchanged. See the [IPv4 Converter documentation](/components/7.0/ipv4/)
 page for more information.
 
-~~~php
+```php
 <?php
 
 use League\Uri\Modifier;
@@ -723,14 +722,14 @@ use League\Uri\Modifier;
 $uri = 'http://192.168.257/path/to/the/sky.php';
 echo Modifier::wrap($uri)->hostToOctal()->unwrap();
 //display 'http://0xc0a811/path/to/the/sky.php'
-~~~
+```
 
 ### Modifier::hostToIpv6Compressed
 
 Normalizes the URI host content to a compressed IPv6 notation if possible.
 See the [IPv6 Converter documentation](/components/7.0/ipv6/) page for more information.
 
-~~~php
+```php
 <?php
 
 use League\Uri\Modifier;
@@ -738,14 +737,14 @@ use League\Uri\Modifier;
 $uri = 'http://[1050:0000:0000:0000:0005:0000:300c:326b]/path/to/the/sky.php';
 echo Modifier::wrap($uri)->hostToIpv6Compressed()->toString();
 //display 'http://[1050::5:0:300c:326b]/path/to/the/sky.php'
-~~~
+```
 
 ### Modifier::hostToIpv6Expanded
 
 Normalizes the URI host content to a expanded IPv6 notation if possible.
 See the [IPv6 Converter documentation](/components/7.0/ipv6/) page for more information.
 
-~~~php
+```php
 <?php
 
 use League\Uri\Modifier;
@@ -753,13 +752,13 @@ use League\Uri\Modifier;
 $uri = 'http://[::1]/path/to/the/sky.php';
 echo Modifier::wrap($uri)->hostToIpv6Expanded()->toString();
 //display 'http://[0000:0000:0000:0000:0000:0000:0000:0001]/path/to/the/sky.php'
-~~~
+```
 
 ### Modifier::removeZoneIdentifier
 
 Removes the host zone identifier if present
 
-~~~php
+```php
 <?php
 
 use Zend\Diactoros\Uri;
@@ -770,7 +769,7 @@ $newUri = Modifier::wrap($uri)->removeZoneIdentifier()->unwrap();
 echo $newUri::class; //display \Zend\Diactoros\Uri
 
 echo $newUri; //display 'http://[fe80::1234]/path/to/the/sky.php'
-~~~
+```
 
 ### Modifier::normalizeIp
 
@@ -781,11 +780,11 @@ Format the IP host:
 
 <p class="message-notice">Available since version <code>7.6.0</code></p>
 
-~~~php
+```php
 $uri = "https://0:0@0:0";
 echo Modifier::wrap($uri)->normalizeIp()->toString();
 //display "https://0:0@0.0.0.0:0"
-~~~
+```
 
 ### Modifier::normalizeHost
 
@@ -795,11 +794,11 @@ will try to convert the host into its ASCII format.
 
 <p class="message-notice">Available since version <code>7.6.0</code></p>
 
-~~~php
+```php
 $uri = "https://0:0@0:0";
 echo Modifier::wrap($uri)->normalizeHost()->toString();
 //display "https://0:0@0.0.0.0:0"
-~~~
+```
 
 This is the algorithm used by the WHATWG URL specification.
 
@@ -807,43 +806,43 @@ This is the algorithm used by the WHATWG URL specification.
 
 Adds the root label if not present
 
-~~~php
+```php
 use League\Uri\Modifier;
 
 echo Modifier::wrap('http://example.com:83')->addRootLabel(); //display 'http://example.com.:83'
-~~~
+```
 
 ### Modifier::removeRootLabel
 
 Removes the root label if present
 
-~~~php
+```php
 use League\Uri\Modifier;
 
 echo Modifier::wrap('http://example.com.#yes')->removeRootLabel();  //display 'http://example.com#yes'
-~~~
+```
 
 ### Modifier::appendLabel
 
 Appends a host to the current URI host.
 
-~~~php
+```php
 use League\Uri\Modifier;
 
 echo Modifier::wrap("http://www.example.com/path/to/the/sky/")->appendLabel('fr'); 
 //display "http://www.example.com.fr/path/to/the/sky/"
-~~~
+```
 
 ### Modifier::prependLabel
 
 Prepends a host to the current URI path.
 
-~~~php
+```php
 use League\Uri\Modifier;
 
 echo Modifier::wrap("http://www.example.com/path/to/the/sky/")->prependLabel('shop');
 //display "http://shop.www.example.com/path/to/the/sky/and/above"
-~~~
+```
 
 ### Modifier::replaceLabel
 
@@ -851,25 +850,25 @@ Replaces a label from the current URI host with a host.
 
 <p class="message-notice">Hosts are hierarchical components whose labels are indexed from right to left.</p>
 
-~~~php
+```php
 use League\Uri\Modifier;
 
 $uri = "http://www.example.com/path/to/the/sky/";
 echo Modifier::wrap($uri)->replaceLabel(2, 'admin.shop');
 //display "http://admin.shop.example.com/path/to/the/sky"
-~~~
+```
 
 <p class="message-info">This modifier supports negative offset</p>
 
 The previous example can be rewritten using negative offset:
 
-~~~php
+```php
 use League\Uri\Modifier;
 
 $uri = "http://www.example.com/path/to/the/sky/";
 echo Modifier::wrap($uri)->replaceLabel(-1, 'admin.shop');
 //display "http://admin.shop.example.com/path/to/the/sky"
-~~~
+```
 
 ### Modifier::removeLabels
 
@@ -877,22 +876,22 @@ Removes selected labels from the current URI host. Labels are indicated string v
 
 <p class="message-notice">Hosts are hierarchical components whose labels are indexed from right to left.</p>
 
-~~~php
+```php
 
 $uri = "http://www.localhost.com/path/to/the/sky/";
 echo Modifier::wrap($uri)->removeLabels(2, 0);
 //display "http://localhost/path/the/sky/"
-~~~
+```
 
 <p class="message-info">This modifier supports negative offset</p>
 
 The previous example can be rewritten using negative offset:
 
-~~~php
+```php
 $uri = "http://www.example.com/path/to/the/sky/";
 Modifier::wrap($uri)->removeLabels(-1, -3)->toString();
 //return "http://localhost/path/the/sky/"
-~~~
+```
 
 ### Modifier::sliceLabels
 
@@ -900,11 +899,11 @@ Slice the host from the current URI host. Negative offset are also supported.
 
 <p class="message-notice">Hosts are hierarchical components whose labels are indexed from right to left.</p>
 
-~~~php
+```php
 $uri = "http://www.localhost.com/path/to/the/sky/";
 echo Modifier::wrap($uri)->sliceLabels(1, 1)->toString();
 //display "http://localhost/path/the/sky/"
-~~~
+```
 
 <p class="message-info">This modifier supports negative offset</p>
 
@@ -920,7 +919,7 @@ expected because of the rules governing parsing and building path string.</p>
 
 Change the full path component.
 
-~~~php
+```php
 use League\Uri\Modifier;
 
 echo Modifier::wrap("https://example.com/?kingkong=toto&foo=bar%20baz&kingkong=ape")
@@ -928,126 +927,126 @@ echo Modifier::wrap("https://example.com/?kingkong=toto&foo=bar%20baz&kingkong=a
     ->unwrap()
     ->getPath(); 
 //display "/path/to"
-~~~
+```
 
 ### Modifier::removeDotSegments
 
 Removes dot segments according to RFC3986:
 
-~~~php
+```php
 $uri = "http://www.example.com/path/../to/the/./sky/";
 echo Modifier::wrap($uri)->removeDotSegments();
 //display "http://www.example.com/to/the/sky/"
-~~~
+```
 
 ### Modifier::removeEmptySegments
 
 Removes adjacent separators with empty segment.
 
-~~~php
+```php
 $uri = "http://www.example.com/path//to/the//sky/";
 echo Modifier::wrap($uri)->removeEmptySegments();
 //display "http://www.example.com/path/to/the/sky/"
-~~~
+```
 
 ### Modifier::removeTrailingSlash
 
 Removes the path trailing slash if present
 
-~~~php
+```php
 $uri = Uri::new("http://www.example.com/path/?foo=bar");
 echo Modifier::wrap($uri)->removeTrailingSlash();
 //display "http://www.example.com/path?foo=bar"
-~~~
+```
 
 ### Modifier::addTrailingSlash
 
 Adds the path trailing slash if not present
 
-~~~php
+```php
 $uri = "http://www.example.com/sky#top";
 echo Modifier::wrap($uri)->addTrailingSlash();
 //display "http://www.example.com/sky/#top"
-~~~
+```
 
 ### Modifier::removeLeadingSlash
 
 Remove the path leading slash if present.
 
-~~~php
+```php
 $uri = "/path/to/the/sky/";
 echo Modifier::wrap($uri)->removeLeadingSlash();
 //display "path/to/the/sky"
-~~~
+```
 
 ### Modifier::addLeadingSlash
 
 Add the path leading slash if not present.
 
-~~~php
+```php
 echo Modifier::wrap("path/to/the/sky/")->addLeadingSlash();
 //display "/path/to/the/sky"
-~~~
+```
 
 ### Modifier::replaceDirname
 
 Adds, updates and/or removes the path dirname from the current URI path.
 
-~~~php
+```php
 echo Modifier::wrap("http://www.example.com/path/to/the/sky")
     ->replaceDirname('/road/to')
     ->unwrap()
     ->getPath(); //display "/road/to/sky"
-~~~
+```
 
 ### Modifier::replaceBasename
 
 Adds, updates and or removes the path basename from the current URI path.
 
-~~~php
+```php
 $uri = Http::new("http://www.example.com/path/to/the/sky");
 echo Modifier::wrap($uri)
     ->replaceBasename("paradise.xml")
     ->unwrap()
     ->getPath();
      //display "/path/to/the/paradise.xml"
-~~~
+```
 
 ### Modifier::replaceExtension
 
 Adds, updates and or removes the path extension from the current URI path.
 
-~~~php
+```php
 $uri = Http::new("http://www.example.com/export.html");
 echo Modifier::wrap($uri)->replaceExtension('csv')->unwrap()->getPath();
 //display "/export.csv"
-~~~
+```
 
 ### Modifier::addBasePath
 
 Adds the basepath to the current URI path.
 
-~~~php
+```php
 $uri = Http::new("http://www.example.com/path/to/the/sky");
 echo Modifier::wrap($uri)
     ->addBasePath('/the/real')
     ->unwrap()
     ->getPath();
 //display "/the/real/path/to/the/sky"
-~~~
+```
 
 ### Modifier::removeBasePath
 
 Removes the basepath from the current URI path.
 
-~~~php
+```php
 $uri = Http::new("http://www.example.com/path/to/the/sky");
 echo Modifier::wrap($uri)
     ->removeBasePath("/path/to/the")
     ->unwrap()
     ->getPath();
 //display "/sky"
-~~~
+```
 
 ### Modifier::appendPath
 
@@ -1056,14 +1055,14 @@ echo Modifier::wrap($uri)
 
 Appends a path to the current URI path.
 
-~~~php
+```php
 $uri = Http::new("http://www.example.com/path/to/the/sky/");
 echo Modifier::wrap($uri)
     ->appendPath("and/above")
     ->unwrap()
     ->getPath();
  //display "/path/to/the/sky/and/above"
-~~~
+```
 
 ### Modifier::prependPath
 
@@ -1072,14 +1071,14 @@ echo Modifier::wrap($uri)
 
 Prepends a path to the current URI path.
 
-~~~php
+```php
 $uri = Http::new("http://www.example.com/path/to/the/sky/");
 echo Modifier::wrap($uri)
     ->prependPath("and/above")
     ->unwrap()
     ->getPath();
  //display "/and/above/path/to/the/sky/"
-~~~
+```
 
 ### Modifier::appendSegments
 
@@ -1087,14 +1086,14 @@ echo Modifier::wrap($uri)
 
 Appends a list of path segments to the current URI path.
 
-~~~php
+```php
 $uri = Http::new("http://www.example.com/path/to/the/sky/");
 echo Modifier::wrap($uri)
     ->appendSegments(["and","above"])
     ->unwrap()
     ->getPath();
  //display "/path/to/the/sky/and/above"
-~~~
+```
 
 ### Modifier::prependSegments
 
@@ -1102,109 +1101,109 @@ echo Modifier::wrap($uri)
 
 Prepends a path to the current URI path.
 
-~~~php
+```php
 $uri = Http::new("http://www.example.com/path/to/the/sky/");
 echo Modifier::wrap($uri)
     ->prependSegments(["and","above"])
     ->unwrap()
     ->getPath();
  //display "/and/above/path/to/the/sky/"
-~~~
+```
 
 ### Modifier::replaceSegment
 
 Replaces a segment from the current URI path with a new path.
 
-~~~php
+```php
 $uri = Http::new("http://www.example.com/path/to/the/sky/");
 echo Modifier::wrap($uri)
     ->replaceSegment(3, "sea")
     ->unwrap()
     ->getPath();
  //display "/path/to/the/sea/"
-~~~
+```
 
 <p class="message-info">This modifier supports negative offset</p>
 
 The previous example can be rewritten using negative offset:
 
-~~~php
+```php
 echo Modifier::wrap("http://www.example.com/path/to/the/sky/")
     ->replaceSegment(-1, "sea")
     ->getPath();
 //display "/path/to/the/sea/"
-~~~
+```
 
 ### Modifier::removeSegments
 
 Removes selected segments from the current URI path by providing the segments offset.
 
-~~~php
+```php
 echo Modifier::wrap("http://www.example.com/path/to/the/sky/")
     ->removeSegments(1, 3)
     ->unwrap()
     ->getPath();
 //display "/path/the/"
-~~~
+```
 
 <p class="message-info">This modifier supports negative offset</p>
 
-~~~php
+```php
 echo Modifier::wrap("http://www.example.com/path/to/the/sky/")
     ->removeSegments(-1, -2])
     ->unwrap()
     ->getPath();
 //display "/path/the/"
-~~~
+```
 
 ### Modifier::sliceSegments
 
 Slice the path from the current URI path. Negative offset are also supported.
 
-~~~php
+```php
 $uri = "http://www.localhost.com/path/to/the/sky/";
 echo Modifier::wrap($uri)->sliceSegments(2, 2)->toString();
 //display "http://www.localhost.com/the/sky/"
-~~~
+```
 
 ### Modifier::replaceDataUriParameters
 
 Update Data URI parameters
 
-~~~php
+```php
 $uri = Uri::new("data:text/plain;charset=US-ASCII,Hello%20World!");
 echo Modifier::wrap($uri)
     ->replaceDataUriParameters("charset=utf-8")
     ->unwrap()
     ->getPath();
 //display "text/plain;charset=utf-8,Hello%20World!"
-~~~
+```
 
 ### Modifier::dataPathToBinary
 
 Converts a data URI path from text to its base64 encoded version
 
-~~~php
+```php
 $uri = Uri::new("data:text/plain;charset=US-ASCII,Hello%20World!");
 echo Modifier::wrap($uri)
     ->dataPathToBinary()
     ->unwrap()
     ->getPath();
 //display "text/plain;charset=US-ASCII;base64,SGVsbG8gV29ybGQh"
-~~~
+```
 
 ### Modifier::dataPathToAscii
 
 Converts a data URI path from text to its base64 encoded version
 
-~~~php
+```php
 $uri = Uri::new("data:text/plain;charset=US-ASCII;base64,SGVsbG8gV29ybGQh");
 echo Modifier::wrap($uri)
     ->dataPathToAscii()
     ->unwrap()
     ->getPath();
 //display "text/plain;charset=US-ASCII,Hello%20World!"
-~~~
+```
 
 ### Modifier::redactPathSegments
 
@@ -1212,12 +1211,12 @@ echo Modifier::wrap($uri)
 
 Redact path segments from the current URI by providing its value.
 
-~~~php
+```php
 $uri = "http://example.com/api/users/john/orders/55/details?kingkong=toto&fo.o=bar&fo_o=bar";
 $newUri = Modifier::wrap($uri)->redactPathSegments('john', '55');
 
 echo $newUri->unwrap()->getPath(); //display "/api/users/*****/orders/*****/details"
-~~~
+```
 
 <p class="message-warning">If the segment does not exist, no modification is applied</p>
 
@@ -1228,12 +1227,12 @@ echo $newUri->unwrap()->getPath(); //display "/api/users/*****/orders/*****/deta
 Redact path segments from the current URI by providing the value of the segment
 that preceeds it immediately.
 
-~~~php
+```php
 $uri = "http://example.com/api/users/john/orders/55/details?kingkong=toto&fo.o=bar&fo_o=bar";
 $newUri = Modifier::wrap($uri)->redactPathNextSegments('users', 'orders');
 
 echo $newUri->unwrap()->getPath(); //display "/api/users/*****/orders/*****/details"
-~~~
+```
 
 <p class="message-warning">If the segment or the next segment do not exist, no modification is applied</p>
 
@@ -1243,12 +1242,12 @@ echo $newUri->unwrap()->getPath(); //display "/api/users/*****/orders/*****/deta
 
 Redact path segments from the current URI by providing the offset of the segment.
 
-~~~php
+```php
 $uri = "http://example.com/api/users/john/orders/55/details?kingkong=toto&fo.o=bar&fo_o=bar";
 $newUri = Modifier::wrap($uri)->redactPathSegmentsByOffset(2, -2);
 
 echo $newUri->unwrap()->getPath(); //display "/api/users/*****/orders/*****/details"
-~~~
+```
 
 <p class="message-info">Negative offsets are supported</p>
 <p class="message-warning">If the segment or the next segment do not exist, no modification is applied</p>
@@ -1261,7 +1260,7 @@ echo $newUri->unwrap()->getPath(); //display "/api/users/*****/orders/*****/deta
 
 Change the full fragment component.
 
-~~~php
+```php
 use League\Uri\Modifier;
 
 echo Modifier::wrap("https://example.com/?kingkong=toto&foo=bar%20baz&kingkong=ape")
@@ -1269,7 +1268,7 @@ echo Modifier::wrap("https://example.com/?kingkong=toto&foo=bar%20baz&kingkong=a
     ->unwrap()
     ->getFragment(); 
 //display "/path/to"
-~~~
+```
 
 ### Modifier::appendFragmentDirectives
 
@@ -1277,7 +1276,7 @@ echo Modifier::wrap("https://example.com/?kingkong=toto&foo=bar%20baz&kingkong=a
 
 Appends one or more directives to the current URI fragment.
 
-~~~php
+```php
 $uri = Http::new("http://www.example.com/path/to/the/sky/");
 echo Modifier::wrap($uri)
     ->appendFragmentDirectives(new TextDirective(start:"foo", end:"bar"))
@@ -1285,7 +1284,7 @@ echo Modifier::wrap($uri)
     ->unwrap()
     ->getFragment();
 // display ":~:text=foo,bar&unknownDirective"
-~~~
+```
 
 ### Modifier::prependFragmentDirectives
 
@@ -1293,7 +1292,7 @@ echo Modifier::wrap($uri)
 
 Prepends one or more directives to the current URI fragment.
 
-~~~php
+```php
 use Uri\WhatWg\Url;
 
 $uri = new Url("http://www.example.com/path/to/the/sky/");
@@ -1303,7 +1302,7 @@ echo Modifier::wrap($uri)
     ->unwrap()
     ->getFragment();
 // display ":~:text=foo,bar&unknownDirective"
-~~~
+```
 
 ### Modifier::replaceFragmentDirective
 
@@ -1311,7 +1310,7 @@ echo Modifier::wrap($uri)
 
 Replace a specific directive from the fragment.
 
-~~~php
+```php
 use Uri\WhatWg\Url;
 
 $uri = new Url("http://www.example.com/path/to/the/sky/#:~:text=foo,bar&unknownDirective");
@@ -1320,7 +1319,7 @@ echo Modifier::wrap($uri)
     ->unwrap()
     ->getFragment();
 // display ":~:text=foo,bar&text=bar,foo"
-~~~
+```
 
 ### Modifier::removeFragmentDirectives
 
@@ -1328,7 +1327,7 @@ echo Modifier::wrap($uri)
 
 Remove directives from the fragment using their offsets.
 
-~~~php
+```php
 use Uri\WhatWg\Url;
 
 $uri = new Url("http://www.example.com/path/to/the/sky/#:~:text=foo,bar&unknownDirective");
@@ -1337,7 +1336,7 @@ echo Modifier::wrap($uri)
     ->unwrap()
     ->getFragment();
 // display ":~:text=foo,bar"
-~~~
+```
 
 ### Modifier::sliceFragmentDirectives
 
@@ -1345,7 +1344,7 @@ echo Modifier::wrap($uri)
 
 Slice directives from the fragment using their offsets.
 
-~~~php
+```php
 use Uri\WhatWg\Url;
 
 $uri = new Url("http://www.example.com/path/to/the/sky/#:~:text=foo,bar&unknownDirective&text=yes");
@@ -1354,7 +1353,7 @@ echo Modifier::wrap($uri)
     ->unwrap()
     ->getFragment();
 // display ":~:text=yes"
-~~~
+```
 
 ### Modifier::filterFragmentDirectives
 
@@ -1362,7 +1361,7 @@ echo Modifier::wrap($uri)
 
 Remove directives from the fragment using a callback.
 
-~~~php
+```php
 use Uri\WhatWg\Url;
 
 $uri = new Url("http://www.example.com/path/to/the/sky/#:~:text=foo,bar&unknownDirective&text=yes");
@@ -1371,7 +1370,7 @@ echo Modifier::wrap($uri)
     ->unwrap()
     ->getFragment();
 // display ":~:text=foo,bar&text=yes"
-~~~
+```
 
 ### Modifier::stripFragmentDirectives
 
@@ -1379,7 +1378,7 @@ echo Modifier::wrap($uri)
 
 Remove the fragment directives part of the fragment if it exists.
 
-~~~php
+```php
 use Uri\WhatWg\Url;
 
 $uri = new Url("http://www.example.com/path/to/the/sky/#section2:~:text=foo,bar&unknownDirective&text=yes");
@@ -1388,7 +1387,7 @@ echo Modifier::wrap($uri)
     ->unwrap()
     ->getFragment();
 // display "section2"
-~~~
+```
 
 ### Modifier::retainFragmentDirectives
 
@@ -1396,7 +1395,7 @@ echo Modifier::wrap($uri)
 
 Remove everything from the fragment excepts its fragment directives part if it exists.
 
-~~~php
+```php
 use Uri\WhatWg\Url;
 
 $uri = new Url("http://www.example.com/path/to/the/sky/#section2:~:text=foo,bar&unknownDirective&text=yes");
@@ -1405,7 +1404,7 @@ echo Modifier::wrap($uri)
     ->unwrap()
     ->getFragment();
 // display ":~:text=foo,bar&text=yes"
-~~~
+```
 
 ## Other available modifiers
 
@@ -1415,7 +1414,7 @@ echo Modifier::wrap($uri)
 
 Allow modifying the user info component
 
-~~~php
+```php
 use League\Uri\Modifier;
 use Uri\Rfc3986\Uri;
 
@@ -1426,7 +1425,7 @@ echo Modifier::wrap($uri)
     ->getUserInfo();
 // display ":pa%40ss"
 // for information the Uri::withUserInfo method only takes a single variable.
-~~~
+```
 
 ### Modifier::redactUserInfo
 
@@ -1434,12 +1433,12 @@ echo Modifier::wrap($uri)
 
 Redact the user info compoment from the current URI.
 
-~~~php
+```php
 $uri = "https://john:secretpass@example.com/api/v1/orders";
 $newUri = Modifier::wrap($uri)->redactUserInfo();
 
 echo $newUri->unwrap()->getPath(); //display "https://*****@example.com/api/v1/orders"
-~~~
+```
 
 <p class="message-warning">If at least, the user or the password component are present, the full component is redacted.</p>
 <p class="message-warning">If no <code>UserInfo</code> component exists nothing will get masked, no modification is applied</p>
@@ -1450,7 +1449,7 @@ echo $newUri->unwrap()->getPath(); //display "https://*****@example.com/api/v1/o
 
 Allow modifying the URI scheme
 
-~~~php
+```php
 use League\Uri\Modifier;
 use Uri\Rfc3986\Uri;
 
@@ -1458,7 +1457,7 @@ $uri = new Uri("http://www.example.com/path/to/the/sky");
 $newUri = Modifier::wrap($uri)->withScheme('HtTp')->unwrap();
 $newUri->getRawScheme(); // returns 'HtTp'
 $newUri->getScheme(); // returns 'http'
-~~~
+```
 
 The stored scheme value will depend on the underlying URI object.
 
@@ -1471,11 +1470,11 @@ method works the same across all the URI objects, but may throw
 depending on the restriction from the underlying URI object on
 port range.
 
-~~~php
+```php
 use League\Uri\Modifier;
 use Uri\WhatWg\Url;
 
 $uri = new Url("http://www.example.com/path/to/the/sky");
 $newUri = Modifier::wrap($uri)->withPort(433)->unwrap();
 $newUri->getPort(); // returns 433
-~~~
+```

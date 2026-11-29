@@ -16,9 +16,9 @@ compatibility breaks, it will not present the new features
 
 If you are using composer then you should update the `require` section of your `composer.json` file.
 
-~~~
+```text
 composer require league/uri-components:^7.0
-~~~
+```
 
 This will edit (or create) your `composer.json` file.
 
@@ -26,8 +26,7 @@ This will edit (or create) your `composer.json` file.
 
 `league\uri-components 7.0` requires a PHP version greater or equal than 8.1.0 (was previously 7.2.0).
 
-Dependencies
--------
+## Dependencies
 
 The new version requires `League\Uri v7.0` to work. Previously only the `league/uri-interfaces`
 package was required.
@@ -36,14 +35,13 @@ package was required.
 - [League Uri](https://github.com/thephpleague/uri)
 - [PSR-7](http://www.php-fig.org/psr/psr-7/)
 
-Deprecated classes
---------
+## Deprecated classes
 
 The `League\Uri\UriModifer` class is deprecated in favor of the `League\Uri\Modifier` class:
 
 Before:
 
-~~~php
+```php
 <?php
 
 use League\Uri\Uri;
@@ -53,11 +51,11 @@ $uri = Uri::createFromString('http://example.com?q=value#fragment');
 $newUri = UriModifier::appendQuery($uri, 'q=new.Value');
 echo $newUri::class; // return League\Uri\Uri
 echo $newUri; // 'http://example.com?q=value&q=new.Value#fragment'
-~~~
+```
 
 After:
 
-~~~php
+```php
 <?php
 
 use League\Uri\Uri;
@@ -68,13 +66,13 @@ echo $newUri::class; // return League\Uri\Modifier
 echo $newUri;                 // 'http://example.com?q=value&q=new.Value#fragment'
 echo $newUri->getUriString(); // 'http://example.com?q=value&q=new.Value#fragment'
 $newUri->getUri()::class // return League\Uri\Uri
-~~~
+```
 
 the `League\Uri\IPv4Normalizer` class is deprecated, you need to use the `League\Uri\Ipv4\Converter` class instead
 
 Before:
 
-~~~php
+```php
 <?php
 
 use League\Uri\IPv4Normalizer;
@@ -85,11 +83,11 @@ $normalizer = new IPv4Normalizer();
 $normalizedHost = $normalizer->normalizeHost($host);
 echo $host;           // returns 0 
 echo $normalizedHost; // returns 0.0.0.0 ($normalizeHost is a Host object)
-~~~
+```
 
 After:
 
-~~~php
+```php
 <?php
 
 use League\Uri\IPv4\Converter;
@@ -98,10 +96,9 @@ use League\Uri\Components\Host;
 $host = new Host('0');
 $normalizedHost = Converter::fromEnvironment()($host);
 echo Host::new($normalizedHost); // returns 0.0.0.0 
-~~~
+```
 
-Deprecated methods
---------
+## Deprecated methods
 
 The following methods are marked as deprecated. They are still present to allow an easier upgrade path
 to version `7.0`, but it is recommended not to use them for new projects.
@@ -188,8 +185,7 @@ All remaining named constructors which starts with `createFrom*` are replaced by
 + Port::fromUri('https://example.com:82')->value();  //returns '82'
 ````
 
-Removed
-----------
+## Removed
 
 ### UserInfo modifier method removed
 

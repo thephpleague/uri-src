@@ -3,8 +3,7 @@ layout: default
 title: URI Query string parser
 ---
 
-Parse & Build a Query
-=======
+# Parse & Build a Query
 
 The `League\Uri\Components\QueryString` is a userland PHP URI query parser and builder.
 
@@ -24,8 +23,7 @@ $str = QueryString::build($pairs, '|');
 // returns 'module=home|action=show|page=😓'
 ```
 
-Usage
---------
+## Usage
 
 <p class="message-notice">The parsing/building algorithms preserve pairs order and uses the same algorithm used by JavaScript <a href="https://developer.mozilla.org/en-US/docs/Web/API/URLSearchParams/URLSearchParams">UrlSearchParams</a></p>
 
@@ -112,7 +110,6 @@ The static public `QueryString::build` method parameters are:
 - `$enc_type` is one of PHP's constant `PHP_QUERY_RFC3968` or `PHP_QUERY_RFC1738` which represented the supported encoding algoritm
   - If you specify `PHP_QUERY_RFC3968` encoding will be done using [RFC3986](https://tools.ietf.org/html/rfc3986#section-3.4) rules;
   - If you specify `PHP_QUERY_RFC1738` encoding will be done using [application/x-www-form-urlencoded](https://url.spec.whatwg.org/#urlencoded-parsing) rules;
-
 - the function returns the `null` value if the submitted collection is empty.
 
 <p class="message-warning">The <code>$separator</code> argument can not be the empty string.</p>
@@ -131,7 +128,7 @@ public static function QueryString::convert(iterable $pairs): array;
 - The `QueryString::extract` method which takes the same parameters as `QueryString::parse`
 - The `QueryString::convert` method which takes the result of `QueryString::parse`
 
-both methods, however, do not allow parameters key mangling in the returned array like  `parse_str`;
+both methods, however, do not allow parameters key mangling in the returned array like `parse_str`;
 
 ```php
 <?php

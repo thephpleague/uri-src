@@ -4,8 +4,7 @@ title: Host Record
 description: a Basic Host record to validate and analyze a Host component
 ---
 
-Host Record
-=======
+# Host Record
 
 <p class="message-notice">Available since version <code>7.7.0</code></p>
 

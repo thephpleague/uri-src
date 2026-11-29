@@ -15,7 +15,7 @@ These are the release notes from monorepo `Uri-src`. We’ve tried to cover all 
 
 ## [{{ release.name }}]({{ release.html_url }})
 
-**Date released: {{ release.published_at | date: "%Y-%m-%d" }}**
+**Date released:** {{ release.published_at | date: "%Y-%m-%d" }}
 
 {{ release.body | replace:'```':'~~~' | markdownify }}
 {% endfor %}

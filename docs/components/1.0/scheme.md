@@ -11,10 +11,10 @@ The library provides a `Scheme` class to ease scheme creation and manipulation.
 
 ## Creating a new object
 
-~~~php
+```php
 <?php
 public Scheme::__construct(?string $content = null): void
-~~~
+```
 
 <p class="message-warning">If the submitted value is not valid a <code>League\Uri\Components\Exception</code> exception is thrown.</p>
 
@@ -26,7 +26,7 @@ This URI component object only exposes the [package common API](/components/1.0/
 
 ## Usage
 
-~~~php
+```php
 <?php
 
 use League\Uri\Components\Scheme;
@@ -47,7 +47,7 @@ $new_scheme->isEmpty(); //return true
 echo $new_scheme->getContent();      //display null
 echo $new_scheme;                    //display ''
 echo $new_scheme->getUriComponent(); //display ''
-~~~
+```
 
 <p class="message-notice">The delimiter <code>:</code> is not part of the component value and <strong>must not</strong> be added.</p>
 

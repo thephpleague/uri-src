@@ -9,7 +9,7 @@ The `Scheme` class eases scheme creation and manipulation. This URI component ob
 
 ## Usage
 
-~~~php
+```php
 <?php
 
 use League\Uri\Components\Scheme;
@@ -23,7 +23,7 @@ $new_scheme = $scheme->withContent(null);
 echo $new_scheme->getContent();      //display null
 echo $new_scheme;                    //display ''
 echo $new_scheme->getUriComponent(); //display ''
-~~~
+```
 
 <p class="message-notice">The delimiter <code>:</code> is not part of the component value and <strong>must not</strong> be added.</p>
 

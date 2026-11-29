@@ -4,8 +4,7 @@ title: IPv6 Converter
 description: Helpers to handle and manipulate IPv6 host in the context of URIs.
 ---
 
-IPv6 Converter
-=======
+# IPv6 Converter
 
 The `League\Uri\IPv6\Converter` is a IPv6 Converter.
 
@@ -38,7 +37,7 @@ echo Converter::expand('[1050:0000:0000:0000:0005:0000:300c:326b]');
 ```
 
 To complement the host related methods, the class also provide stricter IPv6 compress and expand
-methods using the  `Converter::compressIp` and  `Converter::expandId` methods. Those methods will
+methods using the `Converter::compressIp` and `Converter::expandId` methods. Those methods will
 throw if the submitted value is not a valid IPv6 representation.
 
 ```php

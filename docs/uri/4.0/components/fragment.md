@@ -13,18 +13,18 @@ The library provides a `Fragment` class to ease fragment creation and manipulati
 
 ### Using the default constructor
 
-~~~php
+```php
 <?php
 
 public function __contruct($fragment = null)
-~~~
+```
 
 The constructor accepts:
 
 - a valid string according to their component validation rules as explain in RFC3986;
 - the `null` value;
 
-~~~php
+```php
 <?php
 
 use League\Uri\Components\Fragment;
@@ -43,7 +43,7 @@ $fragment = new Fragment('');
 echo $fragment->getContent();      //display ''
 echo $fragment;                    //display ''
 echo $fragment->getUriComponent(); //display '#'
-~~~
+```
 
 <p class="message-warning">If the submitted value is not a valid, an <code>InvalidArgumentException</code> exception is thrown.</p>
 
@@ -53,14 +53,14 @@ echo $fragment->getUriComponent(); //display '#'
 
 You can acces a `League\Uri\Components\Fragment` object with an already instantiated League Uri object.
 
-~~~php
+```php
 <?php
 
 use League\Uri\Fragments\Http as HttpUri;
 
 $uri  = HttpUri::createFromString('http://uri.thephpleague.com:82');
 $fragment = $uri->fragment; // $fragment is a League\Uri\Components\Fragment object;
-~~~
+```
 
 ## Properties
 
@@ -72,15 +72,15 @@ The component representation, comparison and manipulation is done using the pack
 
 Returns the decoded value of a fragment component
 
-~~~php
+```php
 <?php
 
 public Fragment::getDecoded(void): null|string
-~~~
+```
 
 #### Example
 
-~~~php
+```php
 <?php
 
 use League\Uri\Components\Fragment;
@@ -88,4 +88,4 @@ use League\Uri\Components\Fragment;
 $component = new Fragment('%E2%82%AC');
 echo $component->getUriComponent(); //displays '#%E2%82%AC'
 echo $component->getDecoded(); //displays '€'
-~~~
+```
