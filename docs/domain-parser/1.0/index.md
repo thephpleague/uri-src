@@ -6,8 +6,7 @@ redirect_from:
     - /5.0/publicsuffix/
 ---
 
-URI Hostname Parser
-=======
+# URI Hostname Parser
 
 [![Build Status](https://img.shields.io/travis/thephpleague/uri-hostname-parser/master.svg?style=flat-square)](https://travis-ci.org/thephpleague/uri-hostname-parser)
 [![Latest Version](https://img.shields.io/github/release/thephpleague/uri-hostname-parser.svg?style=flat-square)](https://github.com/thephpleague/uri-hostname-parser/releases)
@@ -33,17 +32,15 @@ To validate your cookie headers please use [PHP Domain Parser](https://github.co
 
 This library depends on [PSR-16](http://www.php-fig.org/psr/psr-16/).
 
-System Requirements
--------
+## System Requirements
 
 You require:
 
 - **PHP >= 7.0** but the latest stable version of PHP is recommended
 - the `intl` extension
 
-Installation
---------
+## Installation
 
-~~~bash
+```bash
 composer require league/uri-hostname-parser
-~~~
+```

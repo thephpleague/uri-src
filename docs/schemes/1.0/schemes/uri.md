@@ -13,7 +13,7 @@ redirect_from:
 
 A generic URI object `League\Uri\Uri` is introduced to represent any `RFC3986` compatible URI. This URI object wil only validate RFC3986 rules so depending on the URI scheme the returned URI may not be valid.
 
-~~~php
+```php
 <?php
 
 use League\Uri\Uri;
@@ -26,4 +26,4 @@ $uri = Uri::createFromString($ws_uri);
 $uribis = Ws::createFromString($ws_uri);
 //this will throw an exception because the URI contains a fragment which is forbidden
 //for websocket URI
-~~~
+```

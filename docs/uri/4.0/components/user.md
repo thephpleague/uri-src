@@ -12,11 +12,11 @@ The library provides a `User` class to ease user creation and manipulation.
 
 ### Using the default constructor
 
-~~~php
+```php
 <?php
 
 public function __contruct($user = null)
-~~~
+```
 
 The constructor accepts:
 
@@ -25,7 +25,7 @@ The constructor accepts:
 
 #### Example
 
-~~~php
+```php
 <?php
 
 use League\Uri\Components\User;
@@ -39,7 +39,7 @@ $user = new User();
 echo $user->getContent();      //display null
 echo $user;                    //display ''
 echo $user->getUriComponent(); //display ''
-~~~
+```
 
 <p class="message-warning">If the submitted value is not a valid an <code>InvalidArgumentException</code> exception is thrown.</p>
 
@@ -49,14 +49,14 @@ echo $user->getUriComponent(); //display ''
 
 You can access a `User` object with an already instantiated `Uri` object.
 
-~~~php
+```php
 <?php
 
 use League\Uri\Schemes\Http as HttpUri;
 
 $uri = HttpUri::createFromString('http://uri.thephpleague.com:82');
 $user = $uri->user; // $user is a League\Uri\Components\User object;
-~~~
+```
 
 ## Properties and Methods
 
@@ -66,21 +66,21 @@ The component representation, comparison and manipulation is done using the pack
 
 <p class="message-notice">New in <code>version 4.2</code></p>
 
-~~~php
+```php
 <?php
 
 public function User::getDecoded(void): null|string
-~~~
+```
 
 Returns the decoded version of the `getContent` method
 
 #### Example
 
-~~~php
+```php
 <?php
 use League\Uri\Components\User;
 
 $user = new User('frag:ment');
 $user->getContent(); // display 'frag%3Ament'
 $user->getDecoded(); // display 'frag:ment'
-~~~
+```

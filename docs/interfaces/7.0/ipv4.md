@@ -4,8 +4,7 @@ title: IPv4 Converter
 description: Helpers to handle and manipulate IPv4 host in the context of URIs.
 ---
 
-IPv4 Converter
-=======
+# IPv4 Converter
 
 The `League\Uri\IPv4\Converter` is a IPv4 Host Converter.
 

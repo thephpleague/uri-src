@@ -5,8 +5,7 @@ redirect_from:
     - /5.0/components/api/
 ---
 
-Components common API
-=======
+# Components common API
 
 ## Accessing URI component representation
 
@@ -14,7 +13,7 @@ Once instantiated, all URI component objects expose the methods and constants de
 
 This interface is used to normalized URI component representation while taking into account each component specificity.
 
-~~~php
+```php
 <?php
 
 interface ComponentInterface
@@ -30,11 +29,11 @@ interface ComponentInterface
     public function isEmpty(void): bool
     public function isNull(void): bool
 }
-~~~
+```
 
 Which will lead to the following results:
 
-~~~php
+```php
 <?php
 
 use League\Uri\Components\Scheme;
@@ -76,7 +75,7 @@ $port = new Port(23);
 $port->isNull(); //returns false
 $port->isEmpty(); //returns false
 echo $port->getContent(); //displays (int) 23;
-~~~
+```
 
 - `ComponentInterface::__toString` returns the normalized and RFC3986 encoded string version of the component.
 - `ComponentInterface::getUriComponent` returns the same output as `ComponentInterface::__toString` with the component optional delimiter.
@@ -84,14 +83,19 @@ echo $port->getContent(); //displays (int) 23;
 For a more generalized representation you must use the `ComponentInterface::getContent` method. This method returns type can be:
 
 - `null` : If `ComponentInterface::isNull` returns `true`;
+
 - `string` : If `ComponentInterface::isNull` returns `false`;
+
 - `int`: For a defined URI component Port object;
 
- The string is normalized and encoded according to the component rules and the optional `$enc_type` parameter. The `$enc_type` parameter can take on of the following values:
+  The string is normalized and encoded according to the component rules and the optional `$enc_type` parameter. The `$enc_type` parameter can take on of the following values:
 
 - `ComponentInterface::RFC1738_ENCODING` encodes the component using RFC1738 rules;
+
 - `ComponentInterface::RFC3986_ENCODING` encodes the component using RFC3986 rules;
+
 - `ComponentInterface::RFC3987_ENCODING` encodes the component using RFC3987 rules;
+
 - `ComponentInterface::NO_ENCODING` no encoding is done;
 
 <p class="message-info">Normalization and encoding are component specific.</p>
@@ -108,7 +112,7 @@ and returns a new instance with the modified content.
 
 <p class="message-info">submitted string is normalized to be RFC3986 compliant.</p>
 
-~~~php
+```php
 <?php
 
 use League\Uri\Components\Host;
@@ -123,12 +127,11 @@ $host = new Host('thephpleague.com');
 $new_host = $host->withContent('bébé.be');
 echo $new_host->getContent(); //displays 'xn--bb-bjab.be';
 echo $new_host->getContent(Host::RFC3987_ENCODING); //displays 'bébé.be';
-~~~
+```
 
 <p class="message-warning">If the submitted value is not valid an <code>League\Uri\Components\Exception</code> exception is thrown.</p>
 
-List of URI component objects
---------
+## List of URI component objects
 
 The following URI component objects are defined (order alphabetically):
 

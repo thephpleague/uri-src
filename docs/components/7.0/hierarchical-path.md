@@ -17,7 +17,7 @@ work with segments-type URI path components.
 
 The `HierarchicalPath` allows you to access and manipulate the path as if it was a filesystem path.
 
-~~~php
+```php
 <?php
 
 use League\Uri\Components\HierarchicalPath;
@@ -29,7 +29,7 @@ $path->getDirname();   //return '/path/to/the'
 
 echo $path->withDirname('/foo')->withExtension('csv'); // display /foo/sky.csv;foo=bar
 echo $path->withBasename('paradise.html'); // display /path/to/the/paradise.html
-~~~
+```
 
 <p class="message-info"><code>getBasename</code> and <code>withBasename</code> do not alter or return the path parameters (the part after and including the <code>;</code>).</p>
 <p class="message-warning"><code>withExtension</code> will throw an <code>League\Uri\Components\Exception</code> exception if the extension contains the path delimiter.</p>
@@ -47,7 +47,7 @@ create a `HierarchicalPath` object using a collection of segments with two speci
 `HierarchicalPath::fromRelative` and `HierarchicalPath::fromAbsolute`, the methods expect variadic
 of string or stringable objects representing the path segments.
 
-~~~php
+```php
 <?php
 
 use League\Uri\Components\HierarchicalPath;
@@ -56,11 +56,11 @@ echo HierarchicalPath::fromRelative('shop', 'example', 'com');     //display 'sh
 echo HierarchicalPath::fromRelative('shop', 'example', 'com', ''); //display 'shop/example/com/'
 echo HierarchicalPath::fromAbsolute('shop', 'example', 'com');     //display '/shop/example/com'
 echo HierarchicalPath::fromAbsolute('shop', 'example', 'com', ''); //display '/shop/example/com/'
-~~~
+```
 
 The class implements PHP's `Countable` and `IteratorAggregate` interfaces. This means that you can count the number of segments and use the `foreach` construct to iterate overs them.
 
-~~~php
+```php
 <?php
 
 use League\Uri\Components\HierarchicalPath;
@@ -74,14 +74,14 @@ foreach ($path as $offset => $segment) {
 [...HierarchicalPath::new('/path/to/the/sky')];  //return ['path', 'to', 'the', 'sky'];
 [...HierarchicalPath::new('/path/to/the/sky/')]; //return ['path', 'to', 'the', 'sky', ''];
 [...HierarchicalPath::new('path/to/the/sky/')];  //return ['path', 'to', 'the', 'sky', ''];
-~~~
+```
 
 ### Accessing the Segments
 
 Since we are manipulating the path as an ordered list we can use known methods to acces the path segments and keys
 as with normal lists.
 
-~~~php
+```php
 <?php
 
 use League\Uri\Components\HierarchicalPath;
@@ -95,7 +95,7 @@ $path->get(23);         //return null
 $path->get(-1);         //return 'sky'
 $path->get(-23);        //return null
 $path->get(-23, 'now'); //return 'now'
-~~~
+```
 
 <p class="message-notice"><code>keys</code> always decode the submitted value to process the segment data.</p>
 <p class="message-notice"><code>get</code> always returns the decoded representation.</p>
@@ -106,14 +106,14 @@ $path->get(-23, 'now'); //return 'now'
 
 To append segments to the current object you need to use the `HierarchicalPath::append` method. This method accept a single argument which represents the data to be appended:
 
-~~~php
+```php
 <?php
 
 use League\Uri\Components\HierarchicalPath;
 
 HierarchicalPath::new()->append('path')->append('to/the/sky')->value();   //return path/to/the/sky
 HierarchicalPath::new()->prepend('sky')->prepend('path/to/the')->value(); //return path/to/the/sky
-~~~
+```
 
 ### Replace and Remove Segments
 
@@ -124,14 +124,14 @@ the value used to replace it. Similarly, to remove segments from the current obj
 without, use the `HierarchicalPath::withoutSegments` method which expects a variadic argument which
 list the offset to remove.
 
-~~~php
+```php
 <?php
 
 use League\Uri\Components\HierarchicalPath;
 
 HierarchicalPath::new('/foo/example/com')->withSegment(0, 'bar/baz')->value(); //return /bar/baz/example/com
 HierarchicalPath::fromAbsolute('path','to', 'the', 'sky')->withoutSegment(0, 1)->value(); //return '/the/sky'
-~~~
+```
 
 <p class="message-info">Just like the <code>HierarchicalPath::get</code> this method supports negative offset.</p>
 <p class="message-notice">if the specified offset does not exist, no modification is performed and the current object is returned.</p>
@@ -142,7 +142,7 @@ Sometimes your path may contain multiple adjacent delimiters. Since removing the
 different URI, this normalization can not be applied by default. To remove adjacent delimiters you can call
 the `HierarchicalPath::withoutEmptySegments` method which convert you path as described below:
 
-~~~php
+```php
 <?php
 
 use League\Uri\Components\HierarchicalPath;
@@ -151,4 +151,4 @@ $path = HierarchicalPath::new("path////to/the/sky//");
 $newPath = $path->withoutEmptySegments();
 echo $path;    //displays 'path////to/the/sky//'
 echo $newPath; //displays 'path/to/the/sky/'
-~~~
+```

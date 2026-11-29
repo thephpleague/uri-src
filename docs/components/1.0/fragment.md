@@ -11,10 +11,10 @@ The library provides a `Fragment` class to ease fragment creation and manipulati
 
 ## Creating a new object
 
-~~~php
+```php
 <?php
 public Fragment::__construct(?string $content = null): void
-~~~
+```
 
 <p class="message-notice">submitted string is normalized to be <code>RFC3986</code> compliant.</p>
 
@@ -28,7 +28,7 @@ This URI component object only exposes the [package common API](/components/1.0/
 
 ## Usage
 
-~~~php
+```php
 <?php
 
 use League\Uri\Components\Fragment;
@@ -55,7 +55,7 @@ $alt_fragment->isEmpty(); //return true
 echo $alt_fragment->getContent();      //display ''
 echo $alt_fragment;                    //display ''
 echo $alt_fragment->getUriComponent(); //display '#'
-~~~
+```
 
 <p class="message-notice">The delimiter <code>#</code> is not part of the component value and <strong>must not</strong> be added.</p>
 

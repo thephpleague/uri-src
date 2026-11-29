@@ -15,7 +15,7 @@ redirect_from:
 
 To completely replace one of the URI part you can use the modifying methods exposed by all URI object
 
-~~~php
+```php
 <?php
 
 public Uri::withScheme(string $scheme): self
@@ -25,11 +25,11 @@ public Uri::withPort(int|null $port): self
 public Uri::withPath(string $path): self
 public Uri::withQuery(string $query): self
 public Uri::withFragment(string $fragment): self
-~~~
+```
 
 Since All URI object are immutable you can chain each modifying methods to simplify URI creation and/or modification.
 
-~~~php
+```php
 <?php
 
 use League\Uri\Schemes\Ws as WsUri;
@@ -43,13 +43,13 @@ $uri = WsUri::createFromString("ws://thephpleague.com/fr/")
     ->withQuery("foo=baz");
 
 echo $uri; //displays wss://foo:bar@www.example.com:81/how/are/you?foo=baz
-~~~
+```
 
 ## URI modifiers
 
 Often what you really want is to partially update one of the URI component. Using the current public API it is possible but requires several intermediary steps. For instance here's how you would update the query string from a given URI object:
 
-~~~php
+```php
 <?php
 
 use League\Uri\Components\Query;
@@ -60,17 +60,17 @@ $uriQuery = new Query($uri->getQuery());
 $updateQuery = $uriQuery->merge("foo=bar&taz=");
 $newUri = $uri->withQuery($updateQuery->__toString());
 echo $newUri; // display http://www.example.com?foo=bar&taz#~typo
-~~~
+```
 
 ### URI modifiers principles
 
-~~~php
+```php
 <?php
 
 function(Psr\Http\Message\UriInterface $uri): Psr\Http\Message\UriInterface
 //or
 function(League\Uri\Interfaces\Uri $uri): League\Uri\Interfaces\Uri
-~~~
+```
 
 To ease these operations the package introduces the concept of URI modifiers
 
@@ -83,7 +83,7 @@ A URI modifier:
 
 Let's recreate the above example using a URI modifier.
 
-~~~php
+```php
 <?php
 
 use League\Uri\Components\Query;
@@ -102,11 +102,11 @@ $mergeQuery = function ($uri) {
 
     return $uri->withQuery($updatedQuery);
 };
-~~~
+```
 
 And now the code becomes:
 
-~~~php
+```php
 <?php
 
 use League\Uri\Schemes\Http as HttpUri;
@@ -114,7 +114,7 @@ use League\Uri\Schemes\Http as HttpUri;
 $uri = HttpUri::createFromString("http://www.example.com?foo=toto#~typo");
 $newUri = $mergeQuery($uri);
 echo $newUri; // display http://www.example.com?foo=bar&taz#~typo
-~~~
+```
 
 The anonymous function `$mergeQuery` is an rough example of a URI modifier. The library `League\Uri\Modifiers\MergeQuery` [provides a better and more suitable implementation](/uri/4.0/uri/manipulation/query/#merging-query-string).
 

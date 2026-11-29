@@ -12,7 +12,7 @@ The `Port` class represents the URI Port component. Apart from the [package comm
 the class exposes an additional `toInt` method which returns the component value as an integer or `null`
 if the component is not defined.
 
-~~~php
+```php
 <?php
 
 use League\Uri\Components\Port;
@@ -30,7 +30,7 @@ $nullPort->toInt();                //returns null
 echo $nullPort;                    //displays ''
 echo $nullPort->toString();        //displays ''
 echo $nullPort->getUriComponent(); //displays ''
-~~~
+```
 
 <p class="message-notice">The object cannot be modified, you are required to instantiate a new object.</p>
 <p class="message-notice">The delimiter <code>:</code> is not part of the component value and <strong>must not</strong> be added.</p>
@@ -43,9 +43,9 @@ echo $nullPort->getUriComponent(); //displays ''
 `Port::defaultSchemes()` and `Port::defaultScheme()` methods returns the schemes using the current
 port as its default.
 
-~~~php
+```php
 Port::new('80')->defaultSchemes(); // return [Schemes::new('http'), Schemes::new('ws')]
 Port::new('1234')->defaultSchemes(); // return []
 Port::new('433')->defaultScheme(); // return Schemes::new('https')
 Port::new('1234')->defaultScheme(); // return null
-~~~
+```

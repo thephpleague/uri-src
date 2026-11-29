@@ -4,8 +4,7 @@ title: URL Pattern
 description: URL Pattern matches URIs or parts of URIs against a pattern.
 ---
 
-URL Pattern
-=========
+# URL Pattern
 
 <p class="message-notice">Available since version <code>7.9.0</code></p>
 
@@ -106,7 +105,7 @@ to enable case-insensitive matching. The selected mode is immutable once the `Ur
 has been created.You can retrieve its state via the `UrlPattern::matchMode` public
 read-only property.
 
-~~~php
+```php
 use League\Uri\UrlPattern;
 use League\Uri\UrlPattern\MatchMode;
 
@@ -122,7 +121,7 @@ $pattern = UrlPattern::from("https://example.com/2022/feb/*");
 $pattern->match("https://example.com/2022/feb/xc44rsz"); // true
 $pattern->match("https://example.com/2022/Feb/xc44rsz"); // false
 $pattern->matchMode; // UrlPattern\MatchMode::CaseSensitive
-~~~
+```
 
 ### Matching specific components
 
@@ -130,7 +129,7 @@ The `League\Uri\UrlPatternBuilder` class allows specifying individual pattern
 per URI component. Unlike `UrlPattern::from()`, which requires an absolute
 pattern, the builder can produce either an absolute or a relative pattern.
 
-~~~php
+```php
 use League\Uri\UrlPatternBuilder;
 use League\Uri\UrlPatternBuilder\PatternType;
 
@@ -146,13 +145,13 @@ $patternAbsolute = UrlPattern::from(
     matchMode: MatchMode::CaseInsensitive
 );
 $patternAbsolute->type // PatternType::Absolute
-~~~
+```
 
 Once instantiated you can retrieve each pattern per component using the component name public
 read-only property. Per default, if no pattern was given to a specific component the `*` is
 returned.
 
-~~~php
+```php
 use League\Uri\UrlPatternBuilder;
 
 $pattern = new UrlPatternBuilder()
@@ -172,18 +171,18 @@ $pattern->port;     // "*"
 $pattern->path;     // "/books/:id(\\d+)"
 $pattern->query;    // "*"
 $pattern->fragment; // "*"
-~~~
+```
 
 You can, alternatively, use the constructor to set each component patter:
 
-~~~php
+```php
 use League\Uri\UrlPatternBuilder;
 
 $pattern = new UrlPatternBuilder(
     path: "/books/:id(\\d+)",
     host: "{*.}?example.com",
 )->build();
-~~~
+```
 
 This is an alternate rewrite of the previous pattern. Of course both notations can be used
 simultaneously.
@@ -192,10 +191,10 @@ The `UrlPattern` returned by the `UrlPatternBuilder::build()` method will only m
 the submitted URI against the specified URI components pattern. The `UrlPatternBuilder::build()`
 takes two optional enums:
 
-- to allow setting the case sensitivity via the  `UrlPattern\MatchMode` enum
+- to allow setting the case sensitivity via the `UrlPattern\MatchMode` enum
 - to force the UrlPattern object to be absolute or not via The `UrlPattern\PatternType` enum.
 
-~~~php
+```php
 use League\Uri\UrlPattern\MatchMode;
 use League\Uri\UrlPattern\PatternType;
 use League\Uri\UrlPatternBuilder;
@@ -209,7 +208,7 @@ $pattern->match("https://example.com/2022/feb/xc44rsz"); // true
 $pattern->match("https://example.com/2022/Feb/xc44rsz"); // true
 $pattern->matchMode; // MatchMode::CaseInsensitive
 $pattern->type;      // PatternType::Absolute
-~~~
+```
 
 In the example above if the return object was not an absolute URLPattern, the `build`
 method would have thrown a `SyntaxError` exception.
@@ -227,7 +226,7 @@ Each component of a `Result` is represented by a `ComponentResult` containing:
 - the values extracted for that component
 - the source pattern used to extract them.
 
-~~~php
+```php
 use League\Uri\UrlPatternBuilder;
 
 $pattern = new UrlPatternBuilder(path: '/book/:id?')->build();
@@ -242,11 +241,11 @@ $result->path->input;
 
 $result->path->variables(); 
 // ["book" => "123"]
-~~~
+```
 
 The `Result::hasValue()` method returns `true` if at least one `ComponentResult` instance has extracted values.
 
-~~~php
+```php
 $pattern = UrlPattern::from('/book/123', 'http://example,com');
 $pattern->match('http://example,com/book/123');
 // true
@@ -254,7 +253,7 @@ $pattern->match('http://example,com/book/123');
 $result = $pattern->extract('http://example,com/book/123');
 $result->hasValue();
 // false
-~~~
+```
 
 ### Value presence
 
@@ -283,7 +282,7 @@ $result = $pattern->extract('https://www.example.com/2022/feb/xc44rsz');
 If the extraction was successful and values are present, the `ComponentResult::hasValue()` method will return `true`.
 You may access each variable individually using the `ArrayAccess` interface.
 
-~~~php
+```php
 use League\Uri\UrlPatternBuilder;
 
 // create a new instance
@@ -302,7 +301,7 @@ count($result->path);
 
 $result->path['id'];
 // "123"
-~~~
+```
 
 Extracted values are decoded according to the rules of their URL component. Percent-encoded
 sequences are decoded before the values are returned.
@@ -385,7 +384,7 @@ specific type:
 These methods retrieve an extracted value and attempt to convert it to the requested PHP type.
 If the value is missing or cannot be converted, they return `null`.
 
-~~~php
+```php
 use League\Uri\UrlPatternBuilder;
 
 // create a new instance
@@ -402,6 +401,6 @@ $result->path->integer('id');
 
 $result->path->float('id');
 // 123.0
-~~~
+```
 
 This PHP implementation is inspired by the [urlpattern-polyfill](https://github.com/kenchris/urlpattern-polyfill) package.

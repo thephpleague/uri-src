@@ -4,8 +4,7 @@ title: Path Component
 description: The Path class represents a generic path component.
 ---
 
-Path Component
-=======
+# Path Component
 
 The `Path` class represents a generic path component. Apart from the [package common API](/components/7.0/) the class
 exposes basic properties and method to manipulate any type of path.
@@ -16,7 +15,7 @@ Most of the time, regardless of the type of Path, you will want to get informati
 absolute or relative? Does it expose a trailing slash or not ? To answer those questions and to manipulate its statuses
 you can at any given time get or update the path status.
 
-~~~php
+```php
 <?php
 
 use League\Uri\Components\Path;
@@ -35,7 +34,7 @@ $noSlash = $relativePath->withLeadingSlash();
 $noSlash->isAbsolute();       //return false;
 $noSlash->hasTrailingSlash(); //return false
 echo $noSlash;                //displays 'path/to/the/sky'
-~~~
+```
 
 ## Path Modifications
 
@@ -48,7 +47,7 @@ Out of the box, the `Path` object operates a number of non-destructive normaliza
 
 To remove dot segments as per [RFC3986](https://tools.ietf.org/html/rfc3986#section-6) you need to explicitly call the `Path::withoutDotSegments` method as the result can be destructive. The method takes no argument and returns a new `Path` object which represents the current object without dot segments.
 
-~~~php
+```php
 <?php
 
 use League\Uri\Components\Path;
@@ -57,7 +56,7 @@ $path = Path::new('path/to/./the/../the/sky%7bfoo%7d');
 $newPath = $path->withoutDotSegments();
 echo $path;     //displays 'path/to/./the/../the/sky%7bfoo%7d'
 echo $newPath;  //displays 'path/to/the/sky%7Bfoo%7D'
-~~~
+```
 
 ## Specialized Path Objects
 

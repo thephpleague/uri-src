@@ -10,7 +10,7 @@ redirect_from:
 
 An URI string is composed of 8 components and 5 parts:
 
-~~~
+```text
  foo://example.com:8042/over/there?name=ferret#nose
  \_/   \______________/\_________/ \_________/ \__/
   |           |            |            |        |
@@ -18,31 +18,31 @@ scheme     authority       path        query   fragment
   |   _____________________|__
  / \ /                        \
  urn:example:animal:ferret:nose
-~~~
+```
 
 The URI authority part in itself can be composed of up to 3 parts.
 
-~~~
+```text
 john:doe@example.com:8042
 \______/ \_________/ \__/
     |         |        |
 userinfo    host     port
-~~~
+```
 
 The userinfo part is composed of the `user` and the `pass` components.
 
-~~~
+```text
 captain:future
 \_____/ \____/
    |      |
   user   pass
-~~~
+```
 
 The `League\Uri` package uses two interfaces as fundation to implement any URI component or part.
 
 ## URI part interface
 
-~~~php
+```php
 <?php
 
 namespace League\Uri\Interfaces;
@@ -54,7 +54,7 @@ interface UriPart
     public function getUriComponent(void);
     public function sameValueAs(UriPart $component);
 }
-~~~
+```
 
 The `UriPart` interface exposes methods that allow a basic representation of an URI part.
 
@@ -62,15 +62,15 @@ The `UriPart` interface exposes methods that allow a basic representation of an 
 
 Returns the normalized and encoded string version of the URI part. This is the form used when echoing the URI component from the URI object getter methods.
 
-~~~php
+```php
 <?php
 
 public UriPart::__toString(void): string
-~~~
+```
 
 #### Example
 
-~~~php
+```php
 <?php
 
 use League\Uri\Components\Scheme;
@@ -85,7 +85,7 @@ echo $userinfo->__toString(); //displays 'john'
 
 $path = new HierarchicalPath('/toto le heros/file.xml');
 echo $path->__toString(); //displays '/toto%20le%20heros/file.xml'
-~~~
+```
 
 <p class="message-notice">Normalization and encoding are specific to the URI part.</p>
 
@@ -93,15 +93,15 @@ echo $path->__toString(); //displays '/toto%20le%20heros/file.xml'
 
 Returns the string representation of the normalized and encoded URI part with its optional delimiter if required. This is the form used by the URI object `__toString` method when building the URI string representation.
 
-~~~php
+```php
 <?php
 
 public UriPart::getUriComponent(void): string
-~~~
+```
 
 #### Example
 
-~~~php
+```php
 <?php
 
 use League\Uri\Components\Scheme;
@@ -111,7 +111,7 @@ echo $scheme->getUriComponent(); //display 'http:'
 
 $userinfo = new UserInfo('john');
 echo $userinfo->getUriComponent(); //displays 'john@'
-~~~
+```
 
 <p class="message-notice">Normalization, encoding and delimiters are specific to the URI part.</p>
 
@@ -121,11 +121,11 @@ echo $userinfo->getUriComponent(); //displays 'john@'
 
 Returns the normalized and encoded version of the URI part.
 
-~~~php
+```php
 <?php
 
 public UriPart::getContent(void): mixed
-~~~
+```
 
 This method return type is:
 
@@ -135,7 +135,7 @@ This method return type is:
 
 #### Example
 
-~~~php
+```php
 <?php
 
 use League\Uri\Components\Query;
@@ -149,7 +149,7 @@ echo $component->getContent(); //displays ''
 
 $component = new Port(23);
 echo $component->getContent(); //displays (int) 23;
-~~~
+```
 
 #### Notes
 
@@ -159,7 +159,7 @@ echo $component->getContent(); //displays (int) 23;
 
 To understand the differences between the described representations see the examples below:
 
-~~~php
+```php
 <?php
 
 use League\Uri\Components\Fragment;
@@ -173,7 +173,7 @@ $altComponent = new Fragment(null);
 $altComponent->getContent(); //returns null
 echo $component; //displays ''
 echo $altComponent->getUriComponent(); //displays ''
-~~~
+```
 
 In both cases, the `__toString` returns the same value **but** the other methods do not.
 
@@ -185,15 +185,15 @@ In both cases, the `__toString` returns the same value **but** the other methods
 
 Compares two `UriPart` object to determine whether they are equal or not. The comparison is based on the result of `UriPart::getUriComponent` from both objects.
 
-~~~php
+```php
 <?php
 
 public UriPart::sameValueAs(UriPart $component): bool
-~~~
+```
 
 #### Example
 
-~~~php
+```php
 <?php
 
 use League\Uri\Components\Host;
@@ -209,7 +209,7 @@ $host->sameValueAs($alt_host); //return true;
 $host->sameValueAs($fragment); //return false;
 $host->sameValueAs($uri);
 //a PHP Fatal Error is issue or a PHP7+ TypeError is thrown
-~~~
+```
 
 <p class="message-warning">Only Uri parts objects can be compared, any other object will result in a PHP Fatal Error or a PHP7+ TypeError will be thrown.</p>
 
@@ -221,7 +221,7 @@ $host->sameValueAs($uri);
 
 <p class="message-info">This interface which extends the <code>UriPart</code> interface is only implemented by URI components classes.</p>
 
-~~~php
+```php
 <?php
 
 namespace League\Uri\Interfaces;
@@ -232,21 +232,21 @@ interface Component extends UriPart
 {
     public function modify($value);
 }
-~~~
+```
 
 ### Component::modify
 
 Creates a new `Component` object with a modified content. The original object is not modified.
 
-~~~php
+```php
 <?php
 
 public Component::modify($value): Component
-~~~
+```
 
 #### Example
 
-~~~php
+```php
 <?php
 
 use League\Uri\Components\Query;
@@ -255,7 +255,7 @@ $query = new Query('q=url&site=thephpleague');
 $new_query = $query->modify('q=yolo');
 echo $new_query; //displays 'q=yolo'
 echo $query;     //display 'q=url&site=thephpleague'
-~~~
+```
 
 ## Debugging
 
@@ -265,7 +265,7 @@ echo $query;     //display 'q=url&site=thephpleague'
 
 All objects implements PHP5.6+ `__debugInfo` magic method in order to help developpers debug their code. The method is called by `var_dump` and displays the Uri components string representation.
 
-~~~php
+```php
 <?php
 
 use League\Uri\Schemes\Host;
@@ -277,13 +277,13 @@ var_dump($host);
 // object(League\Uri\Components\Host)#1 (1) {
 //     ["host"]=> string(11) "uri.thephpleague.com"
 // }
-~~~~~~
+```
 
 ### __set_state
 
 For the same purpose of debugging and object exportations PHP's magic method `__set_state` is also supported
 
-~~~php
+```php
 <?php
 
 use League\Uri\Schemes\Host;
@@ -292,7 +292,7 @@ $host = new Host("uri.thephpleague.com");
 $newHost = eval('return '.var_export($host, true).';');
 
 $host->__toString() == $newHost->__toString();
-~~~~~~
+```
 
 ### Component implementing classes
 

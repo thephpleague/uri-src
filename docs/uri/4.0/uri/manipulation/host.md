@@ -13,7 +13,7 @@ Here's the documentation for the included URI modifiers which are modifying the 
 
 Transcodes the host into its ascii representation according to RFC3986:
 
-~~~php
+```php
 <?php
 
 use League\Uri\Schemes\Http;
@@ -23,13 +23,13 @@ $uri = Http::createFromString("http://스타벅스코리아.com/to/the/sky/");
 $modifier = new HostToAscii();
 $newUri = $modifier->__invoke($uri);
 echo $newUri; //display "http://xn--oy2b35ckwhba574atvuzkc.com/to/the/sky/"
-~~~
+```
 
 ## Transcoding the host to its IDN form
 
 Transcodes the host into its idn representation according to RFC3986:
 
-~~~php
+```php
 <?php
 
 use League\Uri\Schemes\Http;
@@ -40,13 +40,13 @@ $uri = Http::createFromString($uriString);
 $modifier = new HostToUnicode();
 $newUri = $modifier->__invoke($uri);
 echo $newUri; //display "http://스타벅스코리아.com/to/the/sky/"
-~~~
+```
 
 ## Removing Zone Identifier
 
 Removes the host zone identifier if present
 
-~~~php
+```php
 <?php
 
 use League\Uri\Schemes\Http;
@@ -57,17 +57,17 @@ $uri = Http::createFromString($uriString);
 $modifier = new RemoveZoneIdentifier();
 $newUri = $modifier->__invoke($uri);
 echo $newUri; //display 'http://[fe80::1234]/path/to/the/sky.php'
-~~~
+```
 
 ## Appending labels
 
 ### Description
 
-~~~php
+```php
 <?php
 
 public AppendLabel::__construct(string $label)
-~~~
+```
 
 Appends a label or a host to the current URI host.
 
@@ -77,7 +77,7 @@ Appends a label or a host to the current URI host.
 
 ### Examples
 
-~~~php
+```php
 <?php
 
 use League\Uri\Schemes\Http;
@@ -87,17 +87,17 @@ $uri = Http::createFromString("http://www.example.com/path/to/the/sky/");
 $modifier = new AppendLabel("fr");
 $newUri = $modifier->__invoke($uri);
 echo $newUri; //display "http://www.example.com.fr/path/to/the/sky/"
-~~~
+```
 
 ## Prepending labels
 
 ### Description
 
-~~~php
+```php
 <?php
 
 public PrependLabel::__construct(string $label)
-~~~
+```
 
 Prepends a label or a host to the current URI path.
 
@@ -107,7 +107,7 @@ Prepends a label or a host to the current URI path.
 
 ### Examples
 
-~~~php
+```php
 <?php
 
 use League\Uri\Schemes\Http;
@@ -117,17 +117,17 @@ $uri = Http::createFromString("http://www.example.com/path/to/the/sky/");
 $modifier = new PrependLabel("shop");
 $newUri = $modifier->__invoke($uri);
 echo $newUri; //display "http://shop.www.example.com/path/to/the/sky/and/above"
-~~~
+```
 
 ## Replacing labels
 
 ### Description
 
-~~~php
+```php
 <?php
 
 public ReplaceLabel::__construct(int $offset, string $label)
-~~~
+```
 
 Replaces a label from the current URI host with a new label or a host.
 
@@ -140,7 +140,7 @@ Replaces a label from the current URI host with a new label or a host.
 
 ### Examples
 
-~~~php
+```php
 <?php
 
 use League\Uri\Schemes\Http;
@@ -150,7 +150,7 @@ $uri = Http::createFromString("http://www.example.com/path/to/the/sky/");
 $modifier = new ReplaceLabel(2, "admin.shop");
 $newUri = $modifier->__invoke($uri);
 echo $newUri; //display "http://admin.shop.example.com/path/to/the/sky"
-~~~
+```
 
 ## Updating the modifier parameters
 
@@ -165,7 +165,7 @@ With the following URI modifiers:
 You can update the label string using the `withLabel` method.
 This method expects a valid label/host and will return a new instance with the updated info.
 
-~~~php
+```php
 <?php
 
 use League\Uri\Schemes\Http;
@@ -178,11 +178,11 @@ echo $newUri; //display "http://admin.shop.example.com/path/to/the/sky/"
 $altModifier = $modifier->withLabel('admin');
 $altUri = $altModifier->__invoke($uri);
 echo $altUri; //display "http://admin.example.com/path/to/the/sky/"
-~~~
+```
 
 In case of the `ReplaceLabel` modifier, the offset can also be modified.
 
-~~~php
+```php
 <?php
 
 use League\Uri\Schemes\Http;
@@ -195,17 +195,17 @@ echo $newUri; //display "http://admin.shop.example.com/path/to/the/sky/"
 $altModifier = $modifier->withLabel('thephpleague')->withOffset(1);
 $altUri = $altModifier->__invoke($uri);
 echo $altUri; //display "http://www.thephpleague.com/path/to/the/sky/"
-~~~
+```
 
 ## Removing selected labels
 
 ### Description
 
-~~~php
+```php
 <?php
 
 public RemoveLabels::__construct(array $keys = [])
-~~~
+```
 
 Removes selected labels from the current URI host. Labels are indicated using an array containing the labels offsets.
 
@@ -213,7 +213,7 @@ Removes selected labels from the current URI host. Labels are indicated using an
 
 ### Examples
 
-~~~php
+```php
 <?php
 
 use League\Uri\Schemes\Http;
@@ -223,13 +223,13 @@ $uri = Http::createFromString("http://www.example.com/path/to/the/sky/");
 $modifier = new RemoveLabels([2]);
 $newUri = $modifier->__invoke($uri);
 echo $newUri; //display "http://example.com/path/the/sky/"
-~~~
+```
 
 <p class="message-warning">The <code>withKeys</code> method is deprecated since <code>version 4.1</code>  and will be removed in the next major release</p>
 
 You can update the offsets chosen by using the `withKeys` method
 
-~~~php
+```php
 <?php
 
 use League\Uri\Schemes\Http;
@@ -242,17 +242,17 @@ echo $newUri; //display "http://example.com/path/the/sky/"
 $altModifier = $modifier->withKeys([0,2]);
 $altUri = $altModifier->__invoke($uri);
 echo $altUri; //display "http://example/path/to/the/sky/"
-~~~
+```
 
 ## Filtering selected labels
 
 ### Description
 
-~~~php
+```php
 <?php
 
 public FilterLabels::__construct(callable $callable, int $flag = 0)
-~~~
+```
 
 Filter the labels from the current URI host to keep.
 
@@ -275,7 +275,7 @@ For Backward compatibility with PHP5.5 which lacks these flags constant you can 
 </tbody>
 </table>
 
-~~~php
+```php
 <?php
 
 use League\Uri\Schemes\Http;
@@ -288,7 +288,7 @@ $modifier = new FilterLabels(function ($value) {
 }, Collection::FILTER_USE_KEY);
 $newUri = $modifier->__invoke($uri);
 echo $newUri; //display "http://example/path/to/the/sky/"
-~~~
+```
 
 ### Methods
 
@@ -299,7 +299,7 @@ You can update the URI modifier using:
 - `withCallable` method to alter the filtering callable
 - `withFlag` method to alter the filtering flag.
 
-~~~php
+```php
 <?php
 
 use League\Uri\Schemes\Http;
@@ -318,4 +318,4 @@ $altModifier = $modifier->withCallable(function ($value) {
 })->withFlag(Collection::FILTER_USE_VALUE);
 $altUri = $altModifier->__invoke($uri);
 echo $altUri; //display "http://example.com/path/to/the/sky/"
-~~~
+```

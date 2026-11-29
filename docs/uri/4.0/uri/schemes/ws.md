@@ -16,14 +16,14 @@ Websockets URIs must contain a `ws` or the `wss` scheme. It can not contain a fr
 
 <p class="message-notice">Adding contents to the fragment component throws an <code>InvalidArgumentException</code> exception</p>
 
-~~~php
+```php
 <?php
 
 use League\Uri\Schemes\Ws as WsUri;
 
 $uri = WsUri::createFromString('wss://thephpleague.com/path/to?here#content');
 //throw an InvalidArgumentException - a fragment component was given
-~~~
+```
 
 Apart from the fragment, the websockets URIs share the same [host validation limitation](/uri/4.0/uri/schemes/http/#validation) as Http URIs.
 
@@ -33,7 +33,7 @@ Apart from the fragment, the websockets URIs share the same [host validation lim
 
 Websockets URIs objects uses the specialized [HierarchicalPath](/uri/4.0/components/hierarchical-path/) class to represents its path. using PHP's magic `__get` method you can access the object path and get more informations about the underlying path.
 
-~~~php
+```php
 <?php
 
 use League\Uri\Schemes\Ws as WsUri;
@@ -43,4 +43,4 @@ echo $uri->path->getBasename();  //display '/path'
 echo $uri->path->getDirname();   //display 'to'
 echo $uri->path->getExtension(); //display ''
 $uri->path->getSegments(); //returns an array representation of the path segments
-~~~
+```

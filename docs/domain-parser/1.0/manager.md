@@ -5,10 +5,9 @@ redirect_from:
     - /publicsuffix/manager/
 ---
 
-PSL Manager
-=======
+# PSL Manager
 
-~~~php
+```php
 <?php
 
 namespace League\Uri\PublicSuffix;
@@ -22,7 +21,7 @@ final class ICANNSectionManager
     public function getRules(string $source_url = self::PSL_URL): Rules
     public function refreshRules(string $source_url = self::PSL_URL): bool
 }
-~~~
+```
 
 This class obtains, parses, caches, and returns a PHP representation of the PSL ICANN section rules.
 
@@ -35,7 +34,7 @@ To work as intended, the `ICANNSectionManager` constructor requires:
 - a `HttpClient` interface which exposes the `HttpClient::getContent` method which expects a string URL representation has its sole argument and returns the body from the given URL resource as a string.  
 If an error occurs while retrieving such body a `HttpClientException` is thrown.
 
-~~~php
+```php
 <?php
 
 namespace League\Uri\PublicSuffix;
@@ -53,7 +52,7 @@ interface HttpClient
      */
     public function getContent(string $url): string;
 }
-~~~
+```
 
 For advance usages you are free to use your own cache and/or http implementation.
 
@@ -64,11 +63,11 @@ By default and out of the box, the package uses:
 
 ## Accessing the Public Suffix rules
 
-~~~php
+```php
 <?php
 
 public function getRules(string $source_url = self::PSL_URL): Rules
-~~~
+```
 
 This method returns a [Rules](/domain-parser/1.0/rules/) object which is instantiated with the PSL ICANN Section rules.
 
@@ -79,7 +78,7 @@ The method takes an optional `$source_url` argument which specifies the PSL ICAN
 
 On error, the method throws an `League\Uri\PublicSuffix\Exception`.
 
-~~~php
+```php
 <?php
 
 use League\Uri\PublicSuffix\Cache;
@@ -89,14 +88,14 @@ use League\Uri\PublicSuffix\ICANNSectionManager;
 $manager = new ICANNSectionManager(new Cache(), new CurlHttpClient());
 $icann_rules = $manager->getRules('https://publicsuffix.org/list/public_suffix_list.dat');
 $icann_rules->resolve('www.bébé.be');
-~~~
+```
 
 ## Refreshing the cached rules
 
 This method enables refreshing your local copy of the PSL ICANN Section stored with your [PSR-16](http://www.php-fig.org/psr/psr-16/) Cache and retrieved using the Http Client. By default the method will use the `ICANNSectionManager::PSL_URL` as the source URL but you are free to substitute this URL with your own.  
 The method returns a boolean value which is `true` on success.
 
-~~~php
+```php
 <?php
 
 use League\Uri\PublicSuffix\Cache;
@@ -105,15 +104,15 @@ use League\Uri\PublicSuffix\ICANNSectionManager;
 
 $manager = new ICANNSectionManager(new Cache(), new CurlHttpClient());
 $manager->refreshRules('https://publicsuffix.org/list/public_suffix_list.dat');
-~~~
+```
 
 ## Automatic Updates
 
 It is important to always have an up to date PSL ICANN Section. In order to do so the library comes bundle with an auto-update script located in the `bin` directory.
 
-~~~bash
+```bash
 php ./bin/update-psl-icann-section
-~~~
+```
 
 This script requires that:
 
@@ -136,7 +135,7 @@ Of course you can add more setups depending on your usage.
 
 <p class="message-notice">Be sure to adapt the following code to your own framework/situation. The following code is given as an example without warranty of it working out of the box.</p>
 
-~~~php
+```php
 <?php
 
 use GuzzleHttp\Client as GuzzleClient;
@@ -179,6 +178,6 @@ $domain->getPublicSuffix();      //returns 'faketld'
 $domain->getRegistrableDomain(); //returns 'bébé.faketld'
 $domain->getSubDomain();         //returns 'nl.shop'
 $domain->isValid();              //returns false
-~~~
+```
 
 In any case, you should setup a cron to regularly update your local cache.

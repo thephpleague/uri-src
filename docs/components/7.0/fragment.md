@@ -9,7 +9,7 @@ description: The Fragment class handles the generic URI Fragment component.
 The `Fragment` class represents the URI fragment component. Apart from the [package common API](/components/7.0/),
 the class exposes an additional `decoded` method to return the component value safely decoded.
 
-~~~php
+```php
 <?php
 
 use League\Uri\Components\Fragment;
@@ -34,7 +34,7 @@ echo $altFragment->decoded();         //display ''
 echo $altFragment->toString();        //display ''
 echo $altFragment->getUriComponent(); //display '#'
 echo $altFragment;                    //display ''
-~~~
+```
 
 <p class="message-notice">The object can not be modified, you are required to instantiate a new object.</p>
 <p class="message-notice">The delimiter <code>:</code> is not part of the component value and <strong>must not</strong> be added.</p>

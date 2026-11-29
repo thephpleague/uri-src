@@ -11,7 +11,7 @@ redirect_from:
 
 Let say you want to create a `telnet` class to handle telnet URI. You just need to extends the <code>League\Uri\Schemes\Generic\AbstractHierarchicalUri</code> object and add telnet specific validation features to your class. Here's a quick example that you can further improve.
 
-~~~php
+```php
 <?php
 
 namespace Example;
@@ -47,11 +47,11 @@ class Telnet extends AbstractHierarchicalUri implements Uri
             && $this->isValidHierarchicalUri();
     }
 }
-~~~
+```
 
 And now you can easily make it works against any `telnet` scheme URI
 
-~~~php
+```php
 <?php
 
 use Example\Telnet;
@@ -59,7 +59,7 @@ use Example\Telnet;
 $uri = Telnet::createFromString('TeLnEt://example.com:23/Hello%20There'):
 echo $uri; //return telnet://example.com/Hello%20There
 Telnet::createFromString('http://example.org'): //will throw an InvalidArgumentException
-~~~
+```
 
 Of course you are free to add more methods to fulfill your own requirements. But remember that all general URI [properties](/uri/4.0/uri/properties/) and [methods](/uri/4.0/uri/manipulation/#basic-modifications) and [modifiers](/uri/4.0/uri/manipulation/#uri-modifiers) are already usable with these simple steps.
 
@@ -86,7 +86,7 @@ Here's how we will proceed. We will:
 
 The main specific area of the `mailto` scheme URI is the path. It only contains valid emails separated by a comma as per RFC specification. It means we need an interface to manipulate the path as a collection of emails. So we can remove/append/prepend/replace/filter emails as we want. As a matter a fact there's already a interface for that in the library. To complete this interface we just need one method to retrieve one specific email from the path based on its index.
 
-~~~php
+```php
 <?php
 
 namespace Example;
@@ -109,7 +109,7 @@ interface MailtoPathInterface extends Path, HierarchicalComponent
      */
     public function getEmail($offset, $default = null);
 }
-~~~
+```
 
 <p class="message-notice">The <code>MailtoPathInterface</code> extends the package <code>Path</code> interface to inherit basic operations done on any URI path component.</p>
 
@@ -125,7 +125,7 @@ We simply need to add:
 - the path validating methods
 - the method to retrieve one email.
 
-~~~php
+```php
 <?php
 
 namespace Example;
@@ -209,13 +209,13 @@ class MailtoPath extends AbstractHierarchicalComponent implements MailtoPathInte
         return implode(static::$separator, array_map('rawurlencode', $this->data));
     }
 }
-~~~
+```
 
 Now that we have a `MailtoPath` class we can create the main `Mailto` class.
 
 This time we will built the URI object by extending the <code>League\Uri\Schemes\Generic\AbstractUri</code> object by adding `mailto` specific validation rules to the class.
 
-~~~php
+```php
 <?php
 
 namespace Example;
@@ -350,11 +350,11 @@ class Mailto extends AbstractUri implements Uri
         );
     }
 }
-~~~
+```
 
 Et voilà! You can already do this:
 
-~~~php
+```php
 <?php
 
 use Example\Mailto;
@@ -373,6 +373,6 @@ $subject = http_build_query(['subject' => 'Hello World!'], '', '&', PHP_QUERY_RF
 $newMailto = (new MergeQuery($subject))->__invoke($mailto);
 $newMailto->__toString();
 //returns 'mailto:foo@example.com,info@thephpleague.com?subject=Hello%20World%21';
-~~~
+```
 
 <p class="message-notice">There are still room for improvement by adding specific URI modifiers but I'll leave that to you to strengthen the above code.</p>

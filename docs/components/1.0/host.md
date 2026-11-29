@@ -5,8 +5,7 @@ redirect_from:
     - /5.0/components/host/
 ---
 
-The Host
-=======
+# The Host
 
 The library provides a `Host` class to ease host creation and manipulation. This URI component object exposes the [package common API](/components/1.0/api/), but also provide specific methods to work with the URI host component.
 
@@ -16,10 +15,10 @@ The library provides a `Host` class to ease host creation and manipulation. This
 
 ## Creating a new object using the default constructor
 
-~~~php
+```php
 <?php
 public Host::__construct(?string $content = null, Rules $resolver = null): void
-~~~
+```
 
 <p class="message-info">since version <code>1.7.0</code> you can inject a <a href="/domain-parser/1.0/rules/#rules-and-domain">Rules</a> object on instantiation.</p>
 
@@ -31,7 +30,7 @@ The `League\Uri\Components\Exception` extends PHP's SPL `InvalidArgumentExceptio
 
 ## Host represented by an IP
 
-~~~php
+```php
 <?php
 
 public static Host::createFromIp(string $ip, Rules $resolver = null): self
@@ -43,7 +42,7 @@ public Host::isIpv6(void): bool
 public Host::isIpFuture(void): bool
 public Host::hasZoneIdentifier(void): bool
 public Host::withoutZoneIdentifier(void): self
-~~~
+```
 
 ### Host::createFromIp
 
@@ -51,7 +50,7 @@ This method allow creating an Host object from an IP. If the submitted IP is inv
 
 <p class="message-info">since version <code>1.7.0</code> you can inject a <a href="/domain-parser/1.0/rules/#rules-and-domain">Rules</a> object on instantiation. The parameter is optional</p>
 
-~~~php
+```php
 <?php
 
 use League\Uri\Components\Host;
@@ -64,7 +63,7 @@ echo $ipv6; //display '[::1]'
 
 Host::createFromIp('uri.thephpleague.com');
 //throws League\Uri\Components\Exception
-~~~
+```
 
 ### IPv4 or IPv6
 
@@ -75,7 +74,7 @@ There are two (2) types of host:
 
 To determine what type of host you are dealing with the `Host` class provides the `isIp` method:
 
-~~~php
+```php
 <?php
 
 use League\Uri\Components\Host;
@@ -84,11 +83,11 @@ $host = new Host('example.com');
 $host->isIp(); //return false;
 $ip_host = $host->withContent('127.0.0.1');
 $ip_host->isIp(); //return true;
-~~~
+```
 
 Knowing that you are dealing with an IP is good, knowing its version is better.
 
-~~~php
+```php
 <?php
 
 use League\Uri\Components\Host;
@@ -120,7 +119,7 @@ $domain->isIpv4();     //return false
 $domain->isIpv6();     //return false
 $domain->isIpFuture(); //return false
 $domain->getIpVersion(); //return null
-~~~
+```
 
 ### Zone Identifier
 
@@ -128,7 +127,7 @@ $domain->getIpVersion(); //return null
 
 The object can also detect if the IPv6 has a zone identifier or not. This can be handy if you want to know if you need to remove it or not for security reason.
 
-~~~php
+```php
 <?php
 
 use League\Uri\Components\Host;
@@ -138,7 +137,7 @@ $ipv6->hasZoneIdentifier(); //return true
 
 $ipv4 = new Host('127.0.0.1');
 $ipv4->hasZoneIdentifier(); //return false
-~~~
+```
 
 #### Removing the Zone Identifier
 
@@ -148,7 +147,7 @@ According to [RFC6874](http://tools.ietf.org/html/rfc6874#section-4):
 
 To fullfill this requirement, the `Host::withoutZoneIdentifier` method is provided. The method takes not parameter and return a new host instance without its zone identifier. If the host has not zone identifier, the current instance is returned unchanged.
 
-~~~php
+```php
 <?php
 
 use League\Uri\Components\Host;
@@ -156,13 +155,13 @@ use League\Uri\Components\Host;
 $host    = new Host('[fe80::1%25eth0-1]');
 $newHost = $host->withoutZoneIdentifier();
 echo $newHost; //displays '[fe80::1]';
-~~~
+```
 
 ### Getting the IP string representation
 
 You can retrieve the IP string representation from the Host object using the `getIp` method. If the Host is not an IP `null` will be returned instead.
 
-~~~php
+```php
 <?php
 
 use League\Uri\Components\Host;
@@ -173,7 +172,7 @@ $host->getIp(); //returns 'fe80::1%eth0-1'
 $newHost = $host->withContent('uri.thephpleague.com');
 $newHost->getIp();        //returns null
 $newHost->getIpVersion(); //returns null
-~~~
+```
 
 ## Host represented by a registered name
 
@@ -183,14 +182,14 @@ If you don't have a IP then you are dealing with a registered name. A registered
 
 <p class="message-info"><code>Host::isDomain</code> is available since version <code>1.8.0</code>.</p>
 
-~~~php
+```php
 <?php
 public Host::isDomain(void): bool
-~~~
+```
 
 To determine if a host is a domain name or a general registered name you just need to use the newly added method `Host::isDomain`
 
-~~~php
+```php
 <?php
 
 use League\Uri\Components\Host;
@@ -200,7 +199,7 @@ $domain->isDomain();  //return true
 
 $reg_name = new Host('...test.com');
 $reg_name->isDomain();  //return false
-~~~
+```
 
 ## Host represented by a domain name
 
@@ -208,7 +207,7 @@ $reg_name->isDomain();  //return false
 
 If you don't have an IP or a general registered name it means you are using a domain name. As such the following method can be used to further caracterize your host.
 
-~~~php
+```php
 <?php
 const Host::IS_RELATIVE = 0;
 const Host::IS_ABSOLUTE = 1;
@@ -231,7 +230,7 @@ public Host::getRegistrableDomain(void): string
 public Host::getSubDomain(void): string
 public Host::withRegistrableDomain(string $host): self
 public Host::withSubDomain(string $host): self
-~~~
+```
 
 ### Host public informations
 
@@ -242,7 +241,7 @@ Using data from [the public suffix list](http://publicsuffix.org/) every `Host` 
 - return the public suffix using the `Host::getPublicSuffix` method;
 - tell you if the found public suffix is valid using the `Host::isPublicSuffixValid` method;
 
-~~~php
+```php
 <?php
 
 use League\Uri\Components\Host;
@@ -252,11 +251,11 @@ echo $host->getPublicSuffix();      //display 'co.uk'
 echo $host->getRegistrableDomain(); //display 'example.co.uk'
 echo $host->getSubDomain();         //display 'www'
 $host->isPublicSuffixValid();       //return a boolean 'true' in this example
-~~~
+```
 
 If the data is not found the methods listed above will all return an **empty string** except for the `Host::isPublicSuffixValid` method which will return `false`.
 
-~~~php
+```php
 <?php
 
 use League\Uri\Components\Host;
@@ -266,13 +265,13 @@ echo $host->getPublicSuffix();      //return ''
 echo $host->getRegistrableDomain(); //return ''
 echo $host->getSubDomain();         //return ''
 $host->isPublicSuffixValid();       //return false
-~~~
+```
 
 ### Updating the Registrable domain part
 
 You can update the registrable domain part of the host.
 
-~~~php
+```php
 <?php
 
 use League\Uri\Components\Host;
@@ -280,7 +279,7 @@ use League\Uri\Components\Host;
 $host    = new Host('www.11.be');
 $newHost = $host->withRegistrableDomain('co.uk');
 echo $newHost; //displays 'www.11.co.uk'
-~~~
+```
 
 <p class="message-warning">This method throws an <code>League\Uri\Components\Exception</code> if you submit a FQDN.</p>
 
@@ -288,7 +287,7 @@ echo $newHost; //displays 'www.11.co.uk'
 
 You can update the subdomain part of the host.
 
-~~~php
+```php
 <?php
 
 use League\Uri\Components\Host;
@@ -296,7 +295,7 @@ use League\Uri\Components\Host;
 $host    = new Host('www.11.be');
 $newHost = $host->withSubDomain('shop');
 echo $newHost; //displays 'shop.11.be'
-~~~
+```
 
 <p class="message-warning">This method throws an <code>League\Uri\Components\Exception</code> if you submit a FQDN.</p>
 
@@ -320,7 +319,7 @@ By default this optional argument equals to `Host::IS_RELATIVE`.
 
 <p class="message-warning">Since an IP is not a hostname, the class will throw an <code>League\Uri\Components\Exception</code> if you try to create an fully qualified domain name with a valid IP address.</p>
 
-~~~php
+```php
 <?php
 
 use League\Uri\Components\Host;
@@ -336,13 +335,13 @@ echo $ip_host; //display '127.0.0.1'
 
 Host::createFromLabels(['0.1', '127.0'], Host::IS_ABSOLUTE);
 //throws League\Uri\Components\Exception
-~~~
+```
 
 ### Partial or fully qualified registered name
 
 A host is considered absolute or as being a fully qualified domain name (FQDN) if it contains a <strong>root label</strong>, its string representation ends with a `.`, otherwise it is known as being a relative or a partially qualified domain name (PQDN).
 
-~~~php
+```php
 <?php
 
 use League\Uri\Components\Host;
@@ -358,7 +357,7 @@ $fqdn->isAbsolute(); //return true
 $ip = new Host('[::1]');
 $ip->isIp();       //return true
 $ip->isAbsolute(); //return false
-~~~
+```
 
 <p class="message-warning"><strong>IP type host can not be FQDN</strong></p>
 
@@ -371,7 +370,7 @@ To update the host state from FDQN to a PQDN and vice-versa you can use 2 method
 
 These methods which takes not argument add or remove the root empty label from the host as see below:
 
-~~~php
+```php
 <?php
 
 use League\Uri\Components\Host;
@@ -379,7 +378,7 @@ use League\Uri\Components\Host;
 $host = new Host('www.11.be');
 echo $host->withRootLabel() //display 'www.11.be.'
 echo $host->withoutRootLabel() //display 'www.11.be'
-~~~
+```
 
 <p class="message-warning">Trying to update the root label of an IP type host will trigger a <code>League\Uri\Components\Exception</code></p>
 
@@ -390,7 +389,7 @@ Whenever you create a new host your submitted data is normalized using non desct
 - the host is lowercased;
 - the host is converted to its ascii representation;
 
-~~~php
+```php
 <?php
 
 use League\Uri\Components\Host;
@@ -401,7 +400,7 @@ echo $host; //display 'shop.example.com'
 $host = Host::createFromLabels(['be', 'bébé']);
 echo $host; //display 'xn--bb-bjab.be'
 
-~~~
+```
 
 ### Accessing the Host labels
 
@@ -413,7 +412,7 @@ A host can be splitted into its different labels. The class provides an array re
 
 <p class="message-notice">The class uses a hierarchical representation of the Hostname. This mean that the host top-level domain is the array first item.</p>
 
-~~~php
+```php
 <?php
 
 use League\Uri\Components\Host;
@@ -426,13 +425,13 @@ $arr = $fqdn->getLabels(); //return ['com', 'example', 'secure'];
 
 $host = new Host('[::1]');
 $arr = $host->getLabels(); //return ['::1'];
-~~~
+```
 
 <p class="message-warning">Once in array representation you can not distinguish a FQDN from a PQDN</p>
 
 The class also implements PHP's `Countable` and `IteratorAggregate` interfaces. This means that you can count the number of labels and use the `foreach` construct to iterate over them.
 
-~~~php
+```php
 <?php
 
 use League\Uri\Components\Host;
@@ -442,7 +441,7 @@ count($host); //return 3
 foreach ($host as $offset => $label) {
     echo $labels; //will display "com", then "example" and last "secure"
 }
-~~~
+```
 
 <p class="message-info">The returned label is encoded following <code>RFC3987</code>.</p>
 
@@ -450,7 +449,7 @@ foreach ($host as $offset => $label) {
 
 If you are interested in getting the label offsets you can do so using the `Host::keys` method.
 
-~~~php
+```php
 <?php
 
 use League\Uri\Components\Host;
@@ -459,7 +458,7 @@ $host = new Host('uk.example.co.uk');
 $host->keys();        //return [0, 1, 2, 3];
 $host->keys('uk');    //return [0, 3];
 $host->keys('gweta'); //return [];
-~~~
+```
 
 The method returns all the label keys, but if you supply an argument, only the keys whose label value equals the argument are returned.
 
@@ -469,7 +468,7 @@ The method returns all the label keys, but if you supply an argument, only the k
 
 If you are only interested in a given label you can access it directly using the `Host::getLabel` method as show below:
 
-~~~php
+```php
 <?php
 
 use League\Uri\Components\Host;
@@ -478,7 +477,7 @@ $host = new Host('example.co.uk');
 $host->getLabel(0);         //return 'uk'
 $host->getLabel(23);        //return null
 $host->getLabel(23, 'now'); //return 'now'
-~~~
+```
 
 <p class="message-notice"><code>Host::getLabel</code> always returns the <code>RFC3987</code> label representation.</p>
 
@@ -486,7 +485,7 @@ If the offset does not exists it will return the value specified by the optional
 
 <p class="message-info"><code>Host::getLabel</code> supports negative offsets</p>
 
-~~~php
+```php
 <?php
 
 use League\Uri\Components\Host;
@@ -495,7 +494,7 @@ $host = new Host('example.co.uk');
 $host->getLabel(-1);         //return 'uk'
 $host->getLabel(-23);        //return null
 $host->getLabel(-23, 'now'); //return 'now'
-~~~
+```
 
 ### Manipulating the host labels
 
@@ -503,7 +502,7 @@ $host->getLabel(-23, 'now'); //return 'now'
 
 To append labels to the current host you need to use the `Host::append` method. This method accepts a single argument which represents the data to be appended. This data can be a string or `null`.
 
-~~~php
+```php
 <?php
 
 use League\Uri\Components\Host;
@@ -511,13 +510,13 @@ use League\Uri\Components\Host;
 $host    = new Host();
 $newHost = $host->append('toto')->append('example.com');
 echo $newHost; //return toto.example.com
-~~~
+```
 
 #### Prepending labels
 
 To prepend labels to the current host you need to use the `Host::prepend` method. This method accept a single argument which represents the data to be prepended. This data can be a string or `null`.
 
-~~~php
+```php
 <?php
 
 use League\Uri\Components\Host;
@@ -525,7 +524,7 @@ use League\Uri\Components\Host;
 $host    = new Host();
 $newHost = $host->prepend('example.com')->prepend('toto');
 echo $newHost; //return toto.example.com
-~~~
+```
 
 #### Replacing labels
 
@@ -534,7 +533,7 @@ To replace a label you must use the `Host::replaceLabel` method with two argumen
 - The label's key to replace if it exists **MUST BE** an integer.
 - The data to replace the key with. This data must be a string or `null`.
 
-~~~php
+```php
 <?php
 
 use League\Uri\Components\Host;
@@ -542,7 +541,7 @@ use League\Uri\Components\Host;
 $host    = new Host('foo.example.com');
 $newHost = $host->replaceLabel(2, 'bar.baz');
 echo $newHost; //return bar.baz.example.com
-~~~
+```
 
 <p class="message-info">Just like the <code>Host::getLabel</code> this method supports negative offset.</p>
 
@@ -552,7 +551,7 @@ echo $newHost; //return bar.baz.example.com
 
 To remove labels from the current object you can use the `Host::withoutLabels` method. This method expects a single argument and will returns a new `Host` object without the selected labels. The argument is an array containing a list of offsets to remove.
 
-~~~php
+```php
 <?php
 
 use League\Uri\Components\Host;
@@ -560,7 +559,7 @@ use League\Uri\Components\Host;
 $host    = new Host('toto.example.com');
 $newHost = $host->withoutLabels([1]);
 $newHost->__toString(); //return toto.com
-~~~
+```
 
 <p class="message-info">Just like the <code>Host::getLabel</code> this method supports negative offset.</p>
 
@@ -570,10 +569,10 @@ $newHost->__toString(); //return toto.com
 
 At any given time you may change the `League\Uri\PublicSuffix\Rules` used to resolve the host public suffix using the following method
 
-~~~php
+```php
 <?php
 
 public function withResolver(Rules $resolver): self
-~~~
+```
 
 The method retains the state of the current instance, and returns an instance that contains a different domain resolver, and automatically updates the host domain information.

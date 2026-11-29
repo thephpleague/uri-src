@@ -12,11 +12,11 @@ The library provides a `Port` class to ease port manipulation.
 
 ### Using the default constructor
 
-~~~php
+```php
 <?php
 
 public function __contruct(int $port = null)
-~~~
+```
 
 The constructor accepts:
 
@@ -26,7 +26,7 @@ The constructor accepts:
 
 #### Examples
 
-~~~php
+```php
 <?php
 
 use League\Uri\Components\Port;
@@ -45,7 +45,7 @@ $empty_port = new Port();
 $empty_port->getContent();           //return null
 echo $empty_port;                    //display ''
 echo $empty_port->getUriComponent(); //display ''
-~~~
+```
 
 <p class="message-warning">If the submitted value is not a valid port number an <code>InvalidArgumentException</code> exception is thrown.</p>
 
@@ -55,14 +55,14 @@ echo $empty_port->getUriComponent(); //display ''
 
 You can acces a `Port` object with an already instantiated League `Uri` object.
 
-~~~php
+```php
 <?php
 
 use League\Uri\Schemes\Http as HttpUri;
 
 $uri  = HttpUri::createFromString('http://uri.thephpleague.com:82');
 $port = $uri->port; // $port is a League\Uri\Components\Port object;
-~~~
+```
 
 ## Properties and Methods
 
@@ -74,7 +74,7 @@ The component representation, comparison and manipulation is done using the pack
 
 Return an integer if the port was defined or `null` otherwise.
 
-~~~php
+```php
 <?php
 
 use League\Uri\Components\Port;
@@ -84,4 +84,4 @@ $port->toInt(); //return (int) 81
 
 $empty_port = new Port();
 $empty_port->toInt(); //return null
-~~~
+```

@@ -3,8 +3,7 @@ layout: default
 title: URI template
 ---
 
-URI Template
-=======
+# URI Template
 
 <p class="message-notice"><code>League\Uri\UriTemplate</code> is available since version <code>6.1.0</code></p>
 
@@ -21,7 +20,7 @@ Don't feel like reading RFC 6570? Here are a quick refresher to understand its r
 
 The `UriTemplate::expand` public method provides the mean for expanding a URI template to generate a valid URI conforming to RFC3986 if given a supplied set of data.
 
-~~~php
+```php
 <?php
 
 use League\Uri\UriTemplate;
@@ -35,7 +34,7 @@ $uri = $uriTemplate->expand($params);
 
 echo $uri, PHP_EOL;
 // https://example.com/hotels/Rest%20%26%20Relax/bookings/42
-~~~
+```
 
 ## Variables
 
@@ -48,7 +47,7 @@ for boolean values <code>true</code> and <code>false</code> which will be conver
 
 The constructor takes a optional set of default variables that can be applied by default when expanding the URI template.
 
-~~~php
+```php
 <?php
 
 use League\Uri\UriTemplate;
@@ -63,13 +62,13 @@ $params = [
 $uriTemplate = new UriTemplate($template, ['version' => 1.1]);
 echo $uriTemplate->expand($params), PHP_EOL;
 // https://api.twitter.com/1.1/search/j/john/?q=a&q=b&limit=10
-~~~
+```
 
 ### Applying variables with the expand method
 
 The default variables are overwritten by those supplied to the `expand` method.
 
-~~~php
+```php
 <?php
 
 use League\Uri\UriTemplate;
@@ -85,14 +84,14 @@ $params = [
 $uriTemplate = new UriTemplate($template, ['version' => '1.1']);
 echo $uriTemplate->expand($params), PHP_EOL;
 // https://api.twitter.com/2.0/search/j/john/?q=a&q=b&limit=10
-~~~
+```
 
 ### Updating the default variables
 
 At any given time you may update your default variables but since the `UriTemplate` is an immutable object instead
 of modifying the current instance, a new instance with the modified default variables will be returned.
 
-~~~php
+```php
 <?php
 
 use League\Uri\UriTemplate;
@@ -109,13 +108,13 @@ $uriTemplate = new UriTemplate($template, ['version' => '1.0', 'foo' => 'bar']);
 $uriTemplate->getDefaultVariables(); //returns ['version' => '1.0']
 $newUriTemplate = $uriTemplate->withDefaultVariables(['version' => '1.1']);
 $newUriTemplate->getDefaultVariables(); //returns  ['version' => '1.1']
-~~~
+```
 
 ### Nested array are disallowed
 
 <p class="message-warning">This class follows only the RFC6570 requirements and thus, does not support nested array like the one used with <code>http_build_query</code></p>
 
-~~~php
+```php
 <?php
 
 use League\Uri\UriTemplate;
@@ -134,7 +133,7 @@ $params = [
 $uriTemplate = new UriTemplate($template);
 $uriTemplate->expand($params);
 // will throw a League\Uri\Exceptions\TemplateCanNotBeExpanded when trying to expand the `period` value.
-~~~
+```
 
 ### Using the prefix modifier on a list will trigger an exception
 
@@ -143,7 +142,7 @@ if an attempt is made to use the prefix modifier with a list of value. Other imp
 will silently ignore the modifier **but** this package will trigger the exception to alert
 the user that something might be wrong and that the generated URI might not be the one expected.
 
-~~~php
+```php
 <?php
 
 use League\Uri\UriTemplate;
@@ -159,16 +158,16 @@ $params = [
 $uriTemplate = new UriTemplate($template);
 echo $uriTemplate->expand($params), PHP_EOL;
 // throw a League\Uri\Exceptions\TemplateCanNotBeExpanded because the term variable is a list and not a string.
-~~~
+```
 
 ## Expressions
 
 ### Using braces in your template
 
-The following implementation disallow the use of braces `{` or  `}` outside of being URI template expression delimiters.
+The following implementation disallow the use of braces `{` or `}` outside of being URI template expression delimiters.
 If found outside of an expression an exception will be triggered.
 
-~~~php
+```php
 <?php
 
 use League\Uri\UriTemplate;
@@ -176,11 +175,11 @@ use League\Uri\UriTemplate;
 $template = 'https://example.com/hotels/{/book{?query*}';
 $uriTemplate = new UriTemplate($template);
 // will throw a League\Uri\Exceptions\SyntaxError on instantiation
-~~~
+```
 
 If your template do require them you should URL encode them.
 
-~~~php
+```php
 <?php
 
 use League\Uri\UriTemplate;
@@ -191,4 +190,4 @@ $params = ['booking' => 42, 'hotel' => 'Rest & Relax'];
 $uriTemplate = new UriTemplate($template);
 echo $uriTemplate->expand($params), PHP_EOL;
 // https://example.com/hotels/%7B/Rest%20%26%20Relax
-~~~
+```

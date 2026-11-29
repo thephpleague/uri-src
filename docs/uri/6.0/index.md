@@ -3,8 +3,7 @@ layout: default
 title: Uri Objects
 ---
 
-Overview
-=======
+# Overview
 
 [![Author](//img.shields.io/badge/author-@nyamsprod-blue.svg?style=flat-square)](https://twitter.com/nyamsprod)
 [![Source Code](//img.shields.io/badge/source-league/uri-blue.svg?style=flat-square)](https://github.com/thephpleague/uri)
@@ -27,8 +26,7 @@ To ease URI objects creation and manipulation, the following helper classes are 
 - the [UriString](/uri/6.0/parser-builder) : parses or builds an URI string into or from its components;
 - the [UriTemplate](/uri/6.0/uri-template) : expands an URI template string into an URI object;
 
-System Requirements
--------
+## System Requirements
 
 You need **PHP >= 7.2** but the latest stable version of PHP is recommended.
 
@@ -36,15 +34,13 @@ In order to handle IDN host you are required to also install the `intl` extensio
 
 In order to create Data URI from a filepath, since version `6.2`, you are required to also install the `fileinfo` extension otherwise an exception will be thrown.
 
-Installation
---------
+## Installation
 
-~~~
+```text
 composer require league/uri:^6.0
-~~~
+```
 
-Dependencies
--------
+## Dependencies
 
 - [League Uri Interfaces](https://github.com/thephpleague/uri-interfaces)
 - [PSR-7](http://www.php-fig.org/psr/psr-7/)

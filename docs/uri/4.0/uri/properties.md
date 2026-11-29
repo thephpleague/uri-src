@@ -13,7 +13,7 @@ Even thought the package comes bundle with a serie of URI objects representing u
 
 You can access the URI string, its individual parts and components using their respective getter methods.
 
-~~~php
+```php
 <?php
 
 public Uri::__toString(): string
@@ -25,11 +25,11 @@ public Uri::getAuthority(void): string
 public Uri::getPath(void): string
 public Uri::getQuery(void): string
 public Uri::getFragment(void): string
-~~~
+```
 
 Which will lead to the following result for a simple URI:
 
-~~~php
+```php
 <?php
 
 use League\Uri\Schemes\Http as HttpUri;
@@ -44,7 +44,7 @@ echo $uri->getAuthority(); //displays "foo:bar@www.example.com:81"
 echo $uri->getPath();      //displays "/how/are/you"
 echo $uri->getQuery();     //displays "foo=baz"
 echo $uri->getFragment();  //displays "title"
-~~~
+```
 
 ## Accessing URI parts and components as objects
 
@@ -52,7 +52,7 @@ To access a specific URI part or component as an object you can use PHP's magic 
 
 <p class="message-notice">The <code>__get</code> method <strong>is not part</strong> of any interface.</p>
 
-~~~php
+```php
 <?php
 
 use League\Uri\Schemes\Ws as WsUri;
@@ -65,11 +65,11 @@ $uri->port;     //return a League\Uri\Components\Port object
 $uri->path;     //return a League\Uri\Components\HierarchicalPath object
 $uri->query;    //return a League\Uri\Components\Query object
 $uri->fragment; //return a League\Uri\Components\Fragment object
-~~~
+```
 
 Using this technique you can get even more informations regarding your URI.
 
-~~~php
+```php
 <?php
 
 use League\Uri\Schemes\Http as HttpUri;
@@ -80,7 +80,7 @@ $uri->userInfo->getUser();    //return "foo" the user login information
 $uri->fragment->__toString(); //return '' because the fragment component is undefined
 $uri->path->getBasename();    //return "you"
 $uri->query->getValue("foo"); //return "baz"
-~~~
+```
 
 <p class="message-notice">The actual methods attach to each component depend on the underlying component object used. For instance a <code>DataUri::path</code> object does not expose the same methods as a <code>Ws::path</code> object would.</p>
 
@@ -92,11 +92,11 @@ To get more informations about component properties refer to the [components doc
 
 ### Description
 
-~~~php
+```php
 <?php
 
 function League\Uri\uri_reference(mixed $uri [, mixed $base_uri]): array
-~~~
+```
 
 This function analyzes the submitted URI object and returns an associative array containing information regarding the URI-reference.
 
@@ -125,7 +125,7 @@ An associative array is returned. The following keys are always present within t
 
 ### Examples
 
-~~~php
+```php
 <?php
 
 use League\Uri\Schemes\Http as HttpUri;
@@ -151,7 +151,7 @@ var_dump(League\Uri\uri_reference($uri, $alt_uri));
 //   'relative_path' => bool(false)
 //   'same_document' => bool(true)  //can be true only if a base URI is provided
 // }
-~~~
+```
 
 ## Debugging URI objects
 
@@ -161,7 +161,7 @@ var_dump(League\Uri\uri_reference($uri, $alt_uri));
 
 All Uri objects from the package implements PHP5.6+ `__debugInfo` magic method in order to help developpers debug their code. The method is called by `var_dump` and returns an array with an `uri` key whose value is the object string representation.
 
-~~~php
+```php
 <?php
 
 use League\Uri\Schemes\Http as HttpUri;
@@ -173,13 +173,13 @@ var_dump($uri);
 // object(League\Uri\Schemes\Http)#11 (1) {
 //     ["uri"]=> string(44) "http://example.com/path?query=value#fragment"
 // }
-~~~~~~
+```
 
 ### __set_state
 
 For the same purpose of debugging and object exportations PHP's magic method `__set_state` is also supported
 
-~~~php
+```php
 <?php
 
 use League\Uri\Schemes\Http as HttpUri;
@@ -188,4 +188,4 @@ $uri = HttpUri::createFromString("http://foo:bar@www.example.com:81/how/are/you?
 $newUri = eval('return '.var_export($uri, true).';');
 
 $uri->__toString() == $newUri->__toString();
-~~~~~~
+```

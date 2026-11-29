@@ -3,27 +3,23 @@ layout: default
 title: URI common interfaces and tools
 ---
 
-Uri Interfaces
-=======
+# Uri Interfaces
 
 This package contains an interface to represents URI objects according to [RFC 3986](http://tools.ietf.org/html/rfc3986).
 
-System Requirements
--------
+## System Requirements
 
 You need:
 
 - **PHP >= 8.1** but the latest stable version of PHP is recommended
 
-Install
---------
+## Install
 
-```
+```text
 composer require league/uri-interfaces
 ```
 
-Documentation
---------
+## Documentation
 
 ### League\Uri\Contract\UriInterface
 
@@ -38,7 +34,7 @@ It also specifies:
 
 The `UriInterface` interface defines the following methods to access the URI string representation, its individual parts and components.
 
-~~~php
+```php
 <?php
 
 public UriInterface::__toString():string
@@ -51,7 +47,7 @@ public UriInterface::getAuthority():?string
 public UriInterface::getPath():string
 public UriInterface::getQuery():?string
 public UriInterface::getFragment():?string
-~~~
+```
 
 #### Modifying URI properties
 
@@ -61,7 +57,7 @@ Delimiter characters are not part of the URI component and **must not** be added
 
 **These methods will trigger a `League\Uri\Contract\UriException` exception if the resulting URI is not valid. The validation is scheme dependent.**
 
-~~~php
+```php
 <?php
 
 public UriInterface::withScheme(?string $scheme): self
@@ -71,7 +67,7 @@ public UriInterface::withPort(?int $port): self
 public UriInterface::withPath(string $path): self
 public UriInterface::withQuery(?string $query): self
 public UriInterface::withFragment(?string $fragment): self
-~~~
+```
 
 #### Relation with [PSR-7](http://www.php-fig.org/psr/psr-7/#3-5-psr-http-message-uriinterface)
 
@@ -89,7 +85,7 @@ The `UriComponentInterface` interface models generic URI components as specified
 
 The `UriComponentInterface` interface defines the following methods to access the URI component content.
 
-~~~php
+```php
 <?php
 public UriComponentInterface::getContent(): ?string
 public UriComponentInterface::toString(): ?string
@@ -97,7 +93,7 @@ public UriComponentInterface::__toString(): string
 public UriComponentInterface::getUriComponent(): ?string
 public UriComponentInterface::jsonSerialize(): ?string
 public UriComponentInterface::withContent(?string $content): self
-~~~
+```
 
 ### UriComponentInterface extended interfaces
 

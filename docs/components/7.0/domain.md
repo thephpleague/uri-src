@@ -4,8 +4,7 @@ title: The Domain component
 description: The Domain class handles the Domain Host component.
 ---
 
-The Domain Host
-=======
+# The Domain Host
 
 The `Domain` class represents a domain name host component. Apart from the [package common API](/components/7.0/)
 and the [host common API](/components/7.0/host), the class exposes specific properties and methods to
@@ -20,7 +19,7 @@ A host is absolute or a fully qualified domain name (FQDN) if it contains a <str
 representation ends with a `.`, otherwise it is known as being a relative or a partially qualified domain name (PQDN).
 The class allows use to get the domain name status and update it using the following feature
 
-~~~php
+```php
 <?php
 
 use League\Uri\Components\Domain;
@@ -33,7 +32,7 @@ $fqdn->isAbsolute(); // return true
 
 $pqdn = $fqdn->withoutRootLabel(); //display 'www.11.be'
 $pqdn->isAbsolute(); // return false
-~~~
+```
 
 ## The Domain Name as an Ordered List of Labels
 
@@ -46,30 +45,30 @@ The method expects variadic of string or stringable objects representing the dom
 <code>League\Uri\Exceptions\SyntaxError</code> if you try to create a fully qualified domain name with a valid IP
 address.</p>
 
-~~~php
+```php
 echo Domain::fromLabels('com', 'example', 'shop');     //display 'shop.example.com'
 echo Domain::fromLabels('', 'com', 'example', 'shop'); //display 'shop.example.com.
 Domain::fromLabels('0.1', '127.0'); //throws League\Uri\Exceptions\SyntaxError
-~~~
+```
 
 The class implements PHP’s `Countable` and `IteratorAggregate` interfaces which means that you can count the number
 of labels and use the foreach construct to iterate overs them.
 
-~~~php
+```php
 $host = Domain::fromLabels('com', 'example', 'shop'); //display 'shop.example.com'
 count($host); //return 3
 foreach ($host as $offset => $label) {
     //do something meaningful here
 }
 [...Domain::new('uri.thephpleague.com')];  //return ['com', 'thephpleague', 'uri'];
-~~~
+```
 
 ### Accessing the Labels
 
 Since we are manipulating the domain name as an ordered list we can use known methods to access the labels and their keys
 as with normal lists.
 
-~~~php
+```php
 $path = Domain::new('www.bbc.co.uk');
 $path->keys();          //return [0, 1, 2, 3];
 $path->keys('www');     //return [3];
@@ -78,7 +77,7 @@ $path->get(0);          //return 'uk'
 $path->get(23);         //return null
 $path->get(-1);         //return 'www'
 $path->get(-23);        //return null
-~~~
+```
 
 <p class="message-notice"><code>keys</code> always decode the submitted value to process the label data.</p>
 <p class="message-notice"><code>get</code> always returns the decoded representation.</p>
@@ -90,10 +89,10 @@ $path->get(-23);        //return null
 You can append or prepend labels to the current instance using the `Domain::append` and/or the `Domain::prepend` methods.
 Both methods accept a single argument which represents the data to be appended or prepended.
 
-~~~php
+```php
 echo Domain::new('toto')->append('example.com'); //return toto.example.com
 echo Domain::new('example.com')->prepend('toto'); //return toto.example.com
-~~~
+```
 
 ### Replace and Remove Labels
 
@@ -105,13 +104,13 @@ Replacing or removing labels is done on the basis of the label offsets by using
 
 methods
 
-~~~php
+```php
 use League\Uri\Components\Domain;
 
 echo Domain::new('foo.example.com')->replaceLabel(2, 'bar.baz'); //return 'bar.baz.example.com'
 echo Domain::new('toto.example.com')->withoutLabels(0, 2); //return 'example'
 echo Domain::new('foo.example.com')->slice(0, -1); //returns 'example.com'
-~~~
+```
 
 <p class="message-info"><code>replaceLabel</code>, <code>withoutLabels</code> and <code>slice</code> support negative offsets</p>
 <p class="message-warning">if the specified offsets do not exist, no modification is performed and the current object is returned.</p>

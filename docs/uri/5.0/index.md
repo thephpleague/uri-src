@@ -36,17 +36,17 @@ The following components are part of the metapackage:
 
 The primary use case for installing the entire suite is when upgrading from a version 4 release.
 
-If you decide you still want to install the entire [suite]( https://packagist.org/packages/league/uri) use [Composer](https://getcomposer.org/). This can be done by running the following command on a composer installed box:
+If you decide you still want to install the entire [suite](https://packagist.org/packages/league/uri) use [Composer](https://getcomposer.org/). This can be done by running the following command on a composer installed box:
 
-~~~bash
+```bash
 composer require league/uri
-~~~
+```
 
 Most modern frameworks will include Composer out of the box, but ensure the following file is included:
 
-~~~php
+```php
 <?php
 
 // Include the Composer autoloader
 require 'vendor/autoload.php';
-~~~
+```

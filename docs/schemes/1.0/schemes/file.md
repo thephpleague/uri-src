@@ -18,37 +18,37 @@ In addition to the defined named constructors, because file path depends on the 
 - the `createFromUnixPath` named constructor
 - the `createFromWindowsPath` named constructor
 
-~~~php
+```php
 <?php
 
 use League\Uri;
 
 $uri = Uri\File::createFromWindowsPath('c:\windows\My Documents\my word.docx');
 echo $uri; //returns 'file://localhost/c:My%20Documents/my%20word.docx'
-~~~
+```
 
 ## Validation
 
 Even though all URI properties are defined and accessible attempt to set any component other than the scheme, the host, and the path will result in the object throwing a `InvalidArgumentException` exception. As adding content to theses URI parts will generate an invalid File URI.
 
-~~~php
+```php
 <?php
 
 use League\Uri;
 
 $uri = Uri\File::createFromUnixPath('/path/./../relative');
 $uri->withQuery('foo=bar'); // will throw an League\Uri\UriException
-~~~
+```
 
 ## URI normalization
 
 If the host file is the empty string it will be converted to `localhost`.
 
-~~~php
+```php
 <?php
 
 use League\Uri;
 
 $uri = Uri\File::createFromString('file:///path/to/file.csv');
 echo $uri; //display file://localhost/path/to/file.csv
-~~~
+```

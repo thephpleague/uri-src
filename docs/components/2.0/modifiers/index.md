@@ -3,14 +3,13 @@ layout: default
 title: URI partial modifiers
 ---
 
-URI modifiers
-=======
+# URI modifiers
 
 ## Example
 
 For instance here's how you would update the query string from a given URI object:
 
-~~~php
+```php
 <?php
 
 use GuzzleHttp\Psr7\Uri;
@@ -30,11 +29,11 @@ $query = http_build_query(
 
 $newUri = $uri->withQuery($query);
 echo $newUri; // display http://www.example.com?fo_o=bar&taz=#~typo
-~~~
+```
 
 Using the provided `League\Uri\UriModifier::mergeQuery` modifier the code becomes
 
-~~~php
+```php
 <?php
 
 use GuzzleHttp\Psr7\Uri;
@@ -48,7 +47,7 @@ $newUri = UriModifier::mergeQuery($uri, $queryToMerge);
 
 echo get_class($newUri); // returns \GuzzleHttp\Psr7\Uri
 echo $newUri; // display http://www.example.com?fo.o=bar&taz=#~typo
-~~~
+```
 
 In addition to merging the query to the URI, `mergeQuery` has:
 

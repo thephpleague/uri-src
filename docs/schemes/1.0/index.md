@@ -6,8 +6,7 @@ redirect_from:
     - /schemes/
 ---
 
-Uri Schemes
-=======
+# Uri Schemes
 
 [![Build Status](https://img.shields.io/travis/thephpleague/uri-schemes/master.svg?style=flat-square)](https://travis-ci.org/thephpleague/uri-schemes)
 [![Latest Version](https://img.shields.io/github/release/thephpleague/uri-schemes.svg?style=flat-square)](https://github.com/thephpleague/uri-components/schemes)
@@ -27,8 +26,7 @@ The following URI objects are defined (order alphabetically):
 
 To ease URI objects creation a [Factory](/5.0/uri/factory) is introduced as well as a [create](/5.0/uri/functions) function.
 
-System Requirements
--------
+## System Requirements
 
 You need:
 
@@ -36,15 +34,13 @@ You need:
 
 While the library no longer requires out of the box the `intl` extension starting with version `1.2.0`, you should still require it if you are dealing with URIs containing non-ASCII host. Without it, URI creation or manipulation action will throw an exception if such hosts are used.
 
-Installation
---------
+## Installation
 
-~~~
+```text
 composer require league/uri-schemes
-~~~
+```
 
-Dependencies
--------
+## Dependencies
 
 - [PSR-7](http://www.php-fig.org/psr/psr-7/)
 - [League Uri Interfaces](https://github.com/thephpleague/uri-interfaces)

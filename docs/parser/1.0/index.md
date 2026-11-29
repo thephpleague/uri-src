@@ -6,8 +6,7 @@ redirect_from:
     - /parser/
 ---
 
-URI String parser and builder
-=======
+# URI String parser and builder
 
 [![Build Status](https://img.shields.io/travis/thephpleague/uri-parser/master.svg?style=flat-square)](https://travis-ci.org/thephpleague/uri-parser)
 [![Latest Version](https://img.shields.io/github/release/thephpleague/uri-parser.svg?style=flat-square)](https://github.com/thephpleague/uri-parser/releases)
@@ -28,9 +27,9 @@ While the library no longer requires out of the box the `intl` extension startin
 
 ## Installation
 
-~~~bash
+```bash
 composer require league/uri-parser
-~~~
+```
 
 ## URI parsing
 
@@ -40,7 +39,7 @@ The `Parser::__invoke` method is a drop-in replacement to PHP's `parse_url` func
 
 ### The parser is RFC3986/RFC3987 compliant
 
-~~~php
+```php
 <?php
 
 use League\Uri\Parser;
@@ -68,11 +67,11 @@ var_export(parse_url('http://foo.com?@bar.com/'));
 //  'path' => '/',
 //);
 // Depending on the PHP version
-~~~
+```
 
 ### The Parser returns all URI components
 
-~~~php
+```php
 <?php
 
 use League\Uri\Parser;
@@ -98,11 +97,11 @@ var_export(parse_url('http://www.example.com/'));
 //  'host' => 'www.example.com',
 //  'path' => '/',
 //);
-~~~
+```
 
 ### No extra parameters needed
 
-~~~php
+```php
 <?php
 
 use League\Uri\Parser;
@@ -111,13 +110,13 @@ $uri = 'http://www.example.com/';
 $parser = new Parser();
 $parser($uri)['query']; //returns null
 parse_url($uri, PHP_URL_QUERY); //returns null
-~~~
+```
 
 ### Empty component and undefined component are not treated the same
 
 A distinction is made between an unspecified component, which will be set to `null` and an empty component which will be equal to the empty string.
 
-~~~php
+```php
 <?php
 
 use League\Uri\Parser;
@@ -126,13 +125,13 @@ $uri = 'http://www.example.com/?';
 $parser = new Parser();
 $parser($uri)['query'];         //returns ''
 parse_url($uri, PHP_URL_QUERY); //returns null
-~~~
+```
 
 ### The path component is never equal to `null`
 
 Since a URI is made of at least a path component, this component is never equal to `null`
 
-~~~php
+```php
 <?php
 
 use League\Uri\Parser;
@@ -141,11 +140,11 @@ $uri = 'http://www.example.com?';
 $parser = new Parser();
 $parser($uri)['path'];         //returns ''
 parse_url($uri, PHP_URL_PATH); //returns null
-~~~
+```
 
 ### The parser throws exception instead of returning `false`
 
-~~~php
+```php
 <?php
 
 use League\Uri\Parser;
@@ -156,7 +155,7 @@ $parser($uri);
 //throw a League\Uri\Exception
 
 parse_url($uri); //returns false
-~~~
+```
 
 ### The parser is not a validator
 
@@ -164,7 +163,7 @@ Just like `parse_url`, the `League\Uri\Parser` only parses and extracts from the
 
 <p class="message-info">You still need to validate them against its scheme specific rules.</p>
 
-~~~php
+```php
 <?php
 
 use League\Uri\Parser;
@@ -183,7 +182,7 @@ var_export($parser($uri));
 //  'query' => null,
 //  'fragment' => null,
 //);
-~~~
+```
 
 <p class="message-warning">This invalid HTTP URI is successfully parsed.</p>
 
@@ -193,7 +192,7 @@ var_export($parser($uri));
 
 The library also provides a function alias to `Parser::__invoke`, `Uri\parse`:
 
-~~~php
+```php
 <?php
 
 use function League\Uri\parse;
@@ -210,17 +209,17 @@ $components = parse('http://foo.com?@bar.com/');
 //  'query' => '@bar.com/',
 //  'fragment' => null,
 //);
-~~~
+```
 
 ## URI Building
 
-~~~php
+```php
 <?php
 
 use League\Uri;
 
 function build(array $components): string
-~~~
+```
 
 <p class="message-info"><code>Uri\build</code> is available since version <code>1.1.0</code></p>
 
@@ -228,7 +227,7 @@ You can rebuild a URI from its hash representation returned by the `Parser::__in
 
 If you supply your own hash you are responsible for providing valid encoded components without their URI delimiters.
 
-~~~php
+```php
 <?php
 
 use function League\Uri\build;
@@ -251,7 +250,7 @@ $components = parse($base_uri);
 $uri = build($components);
 
 echo $uri; //displays http://hello@foo.com?@bar.com/
-~~~
+```
 
 The `Uri\build` function never output the `pass` component as suggested by [RFC3986](https://tools.ietf.org/html/rfc3986#section-7.5).
 
@@ -264,7 +263,7 @@ If you have a scheme **string** you can validate it against the parser. The sche
 - an empty string;
 - a string which follow [RFC3986 rules](https://tools.ietf.org/html/rfc3986#section-3.1);
 
-~~~php
+```php
 <?php
 
 use League\Uri\Parser;
@@ -274,11 +273,11 @@ $parser->isScheme('example.com'); //returns false
 $parser->isScheme('ssh+svn'); //returns true
 $parser->isScheme('data');  //returns true
 $parser->isScheme('data:'); //returns false
-~~~
+```
 
 The library also provides a function alias `Uri\is_scheme`:
 
-~~~php
+```php
 <?php
 
 use function League\Uri\is_scheme;
@@ -287,7 +286,7 @@ is_scheme('example.com'); //returns false
 is_scheme('ssh+svn'); //returns true
 is_scheme('data');  //returns true
 is_scheme('data:'); //returns false
-~~~
+```
 
 ## Host validation
 
@@ -300,7 +299,7 @@ If you have a host **string** you can validate it against the parser. The host i
 
 A registered name is a [domain name](http://tools.ietf.org/html/rfc1034) subset according to [RFC1123](http://tools.ietf.org/html/rfc1123#section-2.1). As such a registered name can not, for example, contain an `_`. The registered name can be RFC3987 or RFC3986 compliant.
 
-~~~php
+```php
 <?php
 
 use League\Uri\Parser;
@@ -310,11 +309,11 @@ $parser->isHost('example.com'); //returns true
 $parser->isHost('/path/to/yes'); //returns false
 $parser->isHost('[:]'); //returns true
 $parser->isHost('[127.0.0.1]'); //returns false
-~~~
+```
 
 The library also provides a function alias `Uri\is_host`:
 
-~~~php
+```php
 <?php
 
 use function League\Uri\is_host;
@@ -323,7 +322,7 @@ is_host('example.com'); //returns true
 is_host('/path/to/yes'); //returns false
 is_host('[:]'); //returns true
 is_host('[127.0.0.1]'); //returns false
-~~~
+```
 
 ## Port validation
 
@@ -333,7 +332,7 @@ If you have a port, you can validate it against the parser. The port is consider
 
 - a numeric value which follow [RFC3986 rules](https://tools.ietf.org/html/rfc3986#section-3.2.3);
 
-~~~php
+```php
 <?php
 
 use League\Uri\Parser;
@@ -343,11 +342,11 @@ $parser->isPort('example.com'); //returns false
 $parser->isPort(888);           //returns true
 $parser->isPort('23');    //returns true
 $parser->isPort('data:'); //returns false
-~~~
+```
 
 The library also provides a function alias `Uri\is_port`:
 
-~~~php
+```php
 <?php
 
 use function League\Uri\is_port;
@@ -356,4 +355,4 @@ is_port('example.com'); //returns false
 is_port(888);           //returns true
 is_port('23');    //returns true
 is_port('data:'); //returns false
-~~~
+```

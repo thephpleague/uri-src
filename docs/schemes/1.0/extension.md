@@ -13,7 +13,7 @@ redirect_from:
 
 Let say you want to create a `telnet` class to handle telnet URI. You just need to extends the <code>League\Uri\AbstractUri</code> object and add telnet specific validation features to your class. Here's a quick example that you can further improve.
 
-~~~php
+```php
 <?php
 
 namespace Example;
@@ -49,11 +49,11 @@ class Telnet extends AbstractUri
             && !('' != $this->scheme && null === $this->host);
     }
 }
-~~~
+```
 
 And now you can easily make it works against any `telnet` scheme URI
 
-~~~php
+```php
 <?php
 
 use Example\Telnet;
@@ -62,7 +62,7 @@ $uri = Telnet::createFromString('TeLnEt://example.com:23/Hello%20There'):
 echo $uri; //return telnet://example.com/Hello%20There
 Telnet::createFromString('http://example.org'):
 //will throw an League\Uri\UriException
-~~~
+```
 
 ## Advance URI Object creation
 
@@ -78,7 +78,7 @@ We simply need to add:
 - the path validating methods
 - enforce the URI specific validation state
 
-~~~php
+```php
 <?php
 
 namespace Example;
@@ -155,11 +155,11 @@ class Mailto extends AbstractUri
         return new static::createFromComponents(['scheme' => 'mailto', 'path' => $path]);
     }
 }
-~~~
+```
 
 Et voilà! You can already do this:
 
-~~~php
+```php
 <?php
 
 use Example\Mailto;
@@ -169,7 +169,7 @@ $mailto = Mailto::createFromEmails(['foo@example.com', 'info@thephpleague.com'])
     ->withQuery($subject);
 echo $mailto;
 //displays 'mailto:foo@example.com,info@thephpleague.com?subject=Hello%20World%21';
-~~~
+```
 
 ## URI manipulations
 

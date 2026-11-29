@@ -3,8 +3,7 @@ layout: index
 title: The URI toolkit For PHP Developers
 ---
 
-The URI toolkit For PHP Developers
----
+## The URI toolkit For PHP Developers
 
 A complete PHP toolkit for working with URIs. Parse, validate, format, and manipulate
 any [RFC 3986](https://tools.ietf.org/html/rfc3986) or
@@ -30,10 +29,9 @@ $query->getAll('q'); // returns ['value', 'new.Value']
 $query->parameter('q'); // returns 'new.Value'
 ```
 
-Choose the package that suits your needs
-====
+# Choose the package that suits your needs
 
-### [URI-INTERFACES](/interfaces/7.0/)
+## [URI-INTERFACES](/interfaces/7.0/)
 
 The URI utility package
 

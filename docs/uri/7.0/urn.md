@@ -4,8 +4,7 @@ title: RFC8141 compliant URN Object API
 description: The Urn object is a specific class developed around URN creation and manipulation as defined in RFC8141.
 ---
 
-URN Value Object
-=======
+# URN Value Object
 
 <p class="message-notice">Available since version <code>7.6.0</code></p>
 

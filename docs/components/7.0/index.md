@@ -6,11 +6,9 @@ redirect_from:
     - /components/
 ---
 
-Uri Components
-=======
+# Uri Components
 
-Introduction
--------
+## Introduction
 
 [![Author](https://img.shields.io/badge/author-@nyamsprod-blue.svg?style=flat-square)](https://twitter.com/nyamsprod)
 [![Latest Version](https://img.shields.io/github/release/thephpleague/uri-components.svg?style=flat-square)](https://github.com/thephpleague/uri-components/releases)
@@ -22,7 +20,7 @@ Thankfully, the URI component package allows you to easily parse, create, manipu
 update URIs. By using the package, your application can safely perform tasks around your URIs and provide a better
 user experience to your developers.
 
-~~~php
+```php
 use League\Uri\Components\Query;
 use League\Uri\Modifier;
 
@@ -34,14 +32,13 @@ $query = Query::fromUri($newUri);
 $query->get('q');       // returns 'value'
 $query->getAll('q');    // returns ['value', 'new.Value']
 $query->parameter('q'); // returns 'new.Value'
-~~~
+```
 
 The package provides easy to use classes [to partially modify a URI](/components/7.0/modifiers/)
 and at the same time a complete set of class and tools [to specifically interact](/components/7.0/api/)
 with each URI component.
 
-System Requirements
--------
+## System Requirements
 
 You need **PHP >= 8.1.0** but the latest stable version of PHP is recommended
 
@@ -62,15 +59,13 @@ as an IPv4 address.
 To create Data URI from the content of a file, you are required to also
 install the `fileinfo` extension otherwise an exception will be thrown.
 
-Installation
---------
+## Installation
 
-~~~
+```text
 composer require league/uri-components:^7.0
-~~~
+```
 
-Dependencies
--------
+## Dependencies
 
 - [League Uri Interfaces](https://github.com/thephpleague/uri-interfaces)
 - [League Uri](https://github.com/thephpleague/uri)

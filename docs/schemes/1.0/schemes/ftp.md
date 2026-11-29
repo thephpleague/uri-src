@@ -17,13 +17,13 @@ The scheme of a FTP URI must be equal to `ftp` or be undefined. It can not conta
 
 <p class="message-notice">Adding contents to the fragment or query components throws an <code>UriException</code> exception</p>
 
-~~~php
+```php
 <?php
 
 use League\Uri;
 
 $uri = Uri\Ftp::createFromString('ftp://thephpleague.com/path/to/image.png;type=i');
 $uri->withQuery('p=1'); // will throw an League\Uri\UriException
-~~~
+```
 
-Apart from the fragment,  the query components and the scheme definition, the FTP URIs share the same [validation rules](/5.0/uri/schemes/http/#validation) as Http URIs.
+Apart from the fragment, the query components and the scheme definition, the FTP URIs share the same [validation rules](/5.0/uri/schemes/http/#validation) as Http URIs.

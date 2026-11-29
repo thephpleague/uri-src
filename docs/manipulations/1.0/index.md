@@ -7,8 +7,7 @@ redirect_from:
     - /5.0/manipulations/installation/
 ---
 
-URI manipulations
-=======
+# URI manipulations
 
 [![Build Status](https://img.shields.io/travis/thephpleague/uri-manipulations/master.svg?style=flat-square)](https://travis-ci.org/thephpleague/uri-manipulations)
 [![Latest Version](https://img.shields.io/github/release/thephpleague/uri-manipulations.svg?style=flat-square)](https://github.com/thephpleague/uri-manipulations/releases)
@@ -25,22 +24,19 @@ To be used, the URI objects are required to implement one of the following inter
 
 All functions and classes are located under the following namespace : `League\Uri\Modifiers`
 
-System Requirements
--------
+## System Requirements
 
 You need:
 
-- **PHP >= 7.0**  but the latest stable version of PHP is recommended
+- **PHP >= 7.0** but the latest stable version of PHP is recommended
 
-Installation
---------
+## Installation
 
-~~~
+```text
 composer require league/uri-manipulations
-~~~
+```
 
-Dependencies
--------
+## Dependencies
 
 - [PSR-7 UriInterface](http://php-fig.org/psr/psr-7/)
 - [League URI Interfaces](https://github.com/thephpleague/uri-interfaces)

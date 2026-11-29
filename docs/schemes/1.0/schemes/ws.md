@@ -17,13 +17,13 @@ The scheme of a Websocket URI must be equal to `ws`, `wss` or be undefined. It c
 
 <p class="message-notice">Adding contents to the fragment component throws an <code>UriException</code> exception</p>
 
-~~~php
+```php
 <?php
 
 use League\Uri;
 
 $uri = Uri\Ws::createFromString('wss://thephpleague.com/path/to?here#content');
 // will throw an League\Uri\UriException
-~~~
+```
 
 Apart from the fragment and the scheme definition, the websockets URIs share the same [validation rules](/5.0/uri/schemes/http/#validation) as Http URIs.

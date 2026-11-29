@@ -5,8 +5,7 @@ redirect_from:
     - /query-parser/
 ---
 
-Uri Query String Parser and Builder
-=======
+# Uri Query String Parser and Builder
 
 [![Build Status](https://img.shields.io/travis/thephpleague/uri-query-parser/master.svg?style=flat-square)](https://travis-ci.org/thephpleague/uri-query-parser)
 [![Latest Version](https://img.shields.io/github/release/thephpleague/uri-query-parser.svg?style=flat-square)](https://github.com/thephpleague/uri-query-parser/releases)
@@ -29,22 +28,19 @@ $str = QueryString::build($pairs, '|');
 // returns 'module=home|action=show|page=😓'
 ```
 
-System Requirements
--------
+## System Requirements
 
 You need:
 
 - **PHP >= 7.2** but the latest stable version of PHP is recommended
 
-Installation
---------
+## Installation
 
 ```bash
 composer require league/uri-query-parser
 ```
 
-Usage
---------
+## Usage
 
 <p class="message-notice">The parsing/building algorithms preserve pairs order and uses the same algorithm used by JavaScript <a href="https://developer.mozilla.org/en-US/docs/Web/API/URLSearchParams/URLSearchParams">UrlSearchParams</a></p>
 
@@ -148,7 +144,7 @@ public static function QueryString::convert(iterable $pairs): array;
 - The `QueryString::extract` method which takes the same parameters as `QueryString::parse`
 - The `QueryString::convert` method which takes the result of `QueryString::parse`
 
-both methods, however, do not allow parameters key mangling in the returned array like  `parse_str`;
+both methods, however, do not allow parameters key mangling in the returned array like `parse_str`;
 
 ```php
 <?php
