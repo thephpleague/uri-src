@@ -13,23 +13,20 @@ declare(strict_types=1);
 
 namespace Uri\Rfc3986;
 
-use const PHP_VERSION_ID;
-
-
-    /**
-     * This is a user-land polyfill to the native Uri\Rfc3986\HostType Enum included in PHP8.6.
-     *
-     * @see https://wiki.php.net/rfc/uri_followup#percent-encoding_support
-     */
-    enum UriPercentEncodingMode
-    {
-        case UserInfo;
-        case RegisteredNameHost;
-        case Path;
-        case PathSegment;
-        case Query;
-        case FormQuery;
-        case Fragment;
-        case AllReservedCharacters;
-        case AllButUnreservedCharacters;
-    }
+/**
+ * This is a user-land polyfill to the native Uri\Rfc3986\HostType Enum included in PHP8.6.
+ *
+ * @see https://wiki.php.net/rfc/uri_followup#percent-encoding_support
+ */
+enum UriPercentEncodingMode
+{
+    case UserInfo;
+    case RegisteredNameHost;
+    case Path;
+    case PathSegment;
+    case Query;
+    case FormQuery;
+    case Fragment;
+    case AllReservedCharacters;
+    case AllButUnreservedCharacters;
+}
