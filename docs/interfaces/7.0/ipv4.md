@@ -54,9 +54,9 @@ The same functionality is provided to convert the IPv4 to Octal and Hexadecimal 
 
 ```php
 $converter = Converter::fromEnvironment();
-$converter->toDecimal('0xc0a821');         // returns "192.168.2.1"
-$converter->toOctal('0xc0a821');           // returns "0300.0250.0002.0001"
-$converter->toHexadecimal('192.168.2.1.'); // returns "0xc0a821"
+$converter->toDecimal('0xc0a80201');       // returns "192.168.2.1"
+$converter->toOctal('0xc0a80201');         // returns "0300.0250.0002.0001"
+$converter->toHexadecimal('192.168.2.1.'); // returns "0xc0a80201"
 ```
 
 <p class="message-notice">since version <code>7.5.0</code></p>
@@ -68,8 +68,8 @@ either its IPv4 mapped IPv6 address representation or its 6to4 notation.
 ```php
 $converter = Converter::fromEnvironment();
 $converter->toDecimal('[2002:0000:0000::]') // returns 0.0.0.0
-$converter->toIPv6UsingMapping('0xc0a821'); // returns "[::ffff:192.168.2.1]"
-$converter->toIPv6Using6to4('0xc0a821');    // returns "[2002:00c0:a821::]"
+$converter->toIPv6UsingMapping('0xc0a80201'); // returns "[::ffff:192.168.2.1]"
+$converter->toIPv6Using6to4('0xc0a80201');    // returns "[2002:c0a8:0201::]"
 ```
 
 <p class="message-notice">since version <code>7.2.0</code></p>
@@ -79,7 +79,7 @@ method. The method will return `true` if the submitted domain is an IPv4 host or
 
 ```php
 $converter = Converter::fromEnvironment();
-$converter->isIpv4('0xc0a821');     // return true
+$converter->isIpv4('0xc0a80201');   // return true
 $converter->isIpv4('192.168.2.1.'); // return true
 $converter->isIpv4('bébé.be');      // return false
 ````
