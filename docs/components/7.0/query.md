@@ -752,13 +752,13 @@ echo $query->withoutPairByValue('bar')->toString();  //displays 'p=y+olo&z='
 echo $query->withoutPairByKeyAndValue('p', 'y+olo')->toString();  //displays 'foo=bar&z='
 ```
 
-`Query::withoutEmptyPairs` returns a new `Query` object with deleted empty pairs. A pair is considered empty if its key equals the empty string and its value is `null`.
+`Query::withoutEmptyPairs` returns a new `Query` object with deleted empty pairs. A pair is considered empty if its key equals the empty string, or if its value is `null` or the empty string.
 
 ```php
-$query = Query::fromRFC3986('&&=toto&&&&=&');
+$query = Query::fromRFC3986('a=1&&=toto&b=&c&=');
 $newQuery = $query->withoutEmptyPairs();
-echo $query; //displays '&&=toto&&&&=&'
-echo $newQuery; //displays '=toto&='
+echo $query; //displays 'a=1&&=toto&b=&c&='
+echo $newQuery; //displays 'a=1'
 ```
 
 #### Replacing Pairs
