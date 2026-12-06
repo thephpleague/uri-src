@@ -720,8 +720,8 @@ page for more information.
 use League\Uri\Modifier;
 
 $uri = 'http://192.168.257/path/to/the/sky.php';
-echo Modifier::wrap($uri)->hostToOctal()->unwrap();
-//display 'http://0xc0a811/path/to/the/sky.php'
+echo Modifier::wrap($uri)->hostToHexadecimal()->unwrap();
+//display 'http://0xc0a80101/path/to/the/sky.php'
 ```
 
 ### Modifier::hostToIpv6Compressed
