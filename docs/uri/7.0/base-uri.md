@@ -187,7 +187,7 @@ the [WHATWG URL Living standard](https://url.spec.whatwg.org/#origin)
 
 ```php
 echo BaseUri::from(Http::new('https://uri.thephpleague.com/uri/6.0/info/'))->origin(); //display 'https://uri.thephpleague.com';
-echo BaseUri::from('blob:https://mozilla.org:443')->origin();       //display 'https://mozilla.org'
+echo BaseUri::from('blob:https://mozilla.org:443/700475de-c453-11f0-8de9-0242ac120002')->origin(); //display 'https://mozilla.org'
 BaseUri::from(Uri::new('file:///usr/bin/php'))->origin();           //returns null
 BaseUri::from('data:text/plain,Bonjour%20le%20monde%21')->origin(); //returns null
 ```

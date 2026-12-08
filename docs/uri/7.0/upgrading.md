@@ -113,7 +113,7 @@ use League\Uri\BaseUri;
 BaseUri::from("//example.com/toto")->isNetworkPath(); //returns true
 BaseUri::from("/🍣🍺")->isNetworkPath(); //returns false
 BaseUri::from("example.com?foo=bar#🏳️‍🌈")->isSameDocument("exAMpLE.com?foo=bar#🍣🍺"); //returns true
-BaseUri::from(Uri::new('blob:https://mozilla.org:443'))->origin(); //returns BaseUri::from(Uri::new('https://mozilla.org'))
+BaseUri::from(Uri::new('blob:https://mozilla.org:443/700475de-c453-11f0-8de9-0242ac120002'))->origin(); //returns BaseUri::from(Uri::new('https://mozilla.org'))
 BaseUri::from(Http::new('file:///usr/bin/php'))->origin(); //returns null
 ```
 
