@@ -95,6 +95,12 @@
             "@phpunit",
             "@phpstan",
             "@phpcs"
+        ],
+        "post-install-cmd": [
+            "@php scripts/update-test-fixtures.php"
+        ],
+        "post-update-cmd": [
+            "@php scripts/update-test-fixtures.php"
         ]
     },
     "scripts-descriptions": {
