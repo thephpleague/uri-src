@@ -14,6 +14,7 @@ declare(strict_types=1);
 namespace League\Uri;
 
 use League\Uri\Exceptions\SyntaxError;
+use League\Uri\UrlPattern\Component;
 use League\Uri\UrlPattern\Result;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
@@ -37,6 +38,22 @@ final class UrlPatternTest extends TestCase
     {
         yield 'missing' => ['/book/:id?', 'http://example.com/book', null];
         yield 'present' => ['/book/:id?', 'http://example.com/book/123', '123'];
+        yield 'missing before another group' => ['/:id?/*', 'http://example.com/book', null];
+    }
+
+    #[Test]
+    #[DataProvider('provideTilde')]
+    public function it_supports_a_tilde_in_the_pattern(string $pattern, string $input, string $expected): void
+    {
+        self::assertSame($expected, UrlPattern::from($pattern, 'http://example.com')->extract($input)?->path['user']);
+    }
+
+    public static function provideTilde(): iterable
+    {
+        yield 'in the fixed part' => ['/~:user/*', 'http://example.com/~john/cv.html', 'john'];
+        yield 'escaped in the fixed part' => ['/\\~:user/*', 'http://example.com/~john/cv.html', 'john'];
+        yield 'in the regular expression' => ['/:user(~\w+)/*', 'http://example.com/~john/cv.html', '~john'];
+        yield 'escaped in the regular expression' => ['/:user(\~\w+)/*', 'http://example.com/~john/cv.html', '~john'];
     }
 
     #[Test]
@@ -126,6 +143,64 @@ final class UrlPatternTest extends TestCase
 
         self::assertTrue($pattern->match('/users/42?foo=bar'));
         self::assertTrue($pattern->match('/users/42#section'));
+    }
+
+    /**
+     * @param array<string, string> $expected
+     */
+    #[Test]
+    #[DataProvider('provideGroupsWithADelimiter')]
+    public function it_uses_the_delimiter_of_the_component(UrlPattern $pattern, string $input, array $expected): void
+    {
+        $result = $pattern->extract($input);
+
+        self::assertInstanceOf(Result::class, $result);
+        self::assertSame($expected, [
+            'host' => $result->host['group'],
+            'path' => $result->path['group'],
+            'query' => $result->query['group'],
+            'fragment' => $result->fragment['group'],
+        ]);
+    }
+
+    public static function provideGroupsWithADelimiter(): iterable
+    {
+        yield 'host' => [
+            UrlPattern::from('https://:group.example.com/'),
+            'https://shop.example.com/',
+            ['host' => 'shop', 'path' => null, 'query' => null, 'fragment' => null],
+        ];
+        yield 'path' => [
+            UrlPattern::from('https://example.com/feed.:group'),
+            'https://example.com/feed.tar.gz',
+            ['host' => null, 'path' => 'tar.gz', 'query' => null, 'fragment' => null],
+        ];
+        yield 'query' => [
+            UrlPattern::from('https://example.com/login?next=:group'),
+            'https://example.com/login?next=/account/orders',
+            ['host' => null, 'path' => null, 'query' => '/account/orders', 'fragment' => null],
+        ];
+        yield 'fragment' => [
+            UrlPattern::from('https://example.com/#:group'),
+            'https://example.com/#users/1?tab=a',
+            ['host' => null, 'path' => null, 'query' => null, 'fragment' => 'users/1?tab=a'],
+        ];
+    }
+
+    #[Test]
+    #[DataProvider('provideInputAcrossADelimiter')]
+    public function it_does_not_match_across_the_delimiter_of_the_component(UrlPattern $pattern, string $input): void
+    {
+        self::assertFalse($pattern->match($input));
+    }
+
+    public static function provideInputAcrossADelimiter(): iterable
+    {
+        yield 'host group' => [UrlPattern::from('https://:sub.example.com/'), 'https://a.shop.example.com/'];
+        yield 'optional host group' => [(new UrlPatternBuilder())->host('{:sub.}?example.com')->build(), 'https://a.shop.example.com/'];
+        yield 'host component instance' => [(new UrlPatternBuilder())->host(Component::fromPattern(':sub.example.com'))->build(), 'https://a.shop.example.com/'];
+        yield 'path group' => [UrlPattern::from('https://example.com/:id'), 'https://example.com/1/2'];
+        yield 'optional path group after a dot' => [UrlPattern::from('https://example.com/feed.:format?'), 'https://example.com/feed'];
     }
 
     #[Test]
@@ -274,5 +349,23 @@ final class UrlPatternTest extends TestCase
         self::assertSame('', $pattern->port);
         self::assertSame('*', $pattern->query);
         self::assertSame('*', $pattern->fragment);
+    }
+
+    #[Test]
+    public function it_matches_any_port_when_the_builder_has_no_port(): void
+    {
+        $pattern = (new UrlPatternBuilder())
+            ->path('/books/:id(\\d+)')
+            ->host('{*.}?example.com')
+            ->build();
+
+        self::assertSame('*', $pattern->port);
+        self::assertTrue($pattern->match('https://shop.example.com/books/123'));
+        self::assertTrue($pattern->match('https://shop.example.com:8080/books/123'));
+
+        $pattern = UrlPatternBuilder::from('https://example.com/books/:id')->build();
+
+        self::assertSame('', $pattern->port);
+        self::assertFalse($pattern->match('https://example.com:8080/books/123'));
     }
 }

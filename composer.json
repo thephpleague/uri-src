@@ -115,6 +115,15 @@
     "minimum-stability": "dev",
     "prefer-stable": true,
     "config": {
-        "sort-packages": true
+        "sort-packages": true,
+        "policy": {
+            "advisories": {
+                "ignore": {
+                    "laminas/laminas-diactoros": {
+                        "reason": "PHP 8.1 compatibility is required for the test matrix."
+                    }
+                }
+            }
+        }
     }
 }
