@@ -14,11 +14,45 @@ declare(strict_types=1);
 namespace League\Uri;
 
 use League\Uri\UrlPattern\MatchMode;
+use LogicException;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
-use Uri\WhatWg\Url;
 use Throwable;
+use Uri\WhatWg\Url;
 
+/**
+ * @phpstan-type WptInit array{
+ *     protocol?: string,
+ *     username?: string,
+ *     password?: string,
+ *     hostname?: string,
+ *     port?: string,
+ *     pathname?: string,
+ *     search?: string,
+ *     hash?: string,
+ *     baseURL?: string,
+ * }
+ * @phpstan-type WptOptions array{ignoreCase?: bool}
+ * @phpstan-type WptComponentResult array{input: string, groups: array<array-key, string|null>}
+ * @phpstan-type WptMatch array{
+ *     inputs?: list<WptInit|string>,
+ *     protocol?: WptComponentResult,
+ *     username?: WptComponentResult,
+ *     password?: WptComponentResult,
+ *     hostname?: WptComponentResult,
+ *     port?: WptComponentResult,
+ *     pathname?: WptComponentResult,
+ *     search?: WptComponentResult,
+ *     hash?: WptComponentResult,
+ * }
+ * @phpstan-type WptEntry array{
+ *     pattern: list<WptInit|WptOptions|string>,
+ *     inputs?: list<WptInit|string>,
+ *     expected_obj?: 'error'|array<string, string>,
+ *     expected_match?: 'error'|WptMatch|null,
+ *     exactly_empty_components?: list<string>,
+ * }
+ */
 final class UrlPatternWptTest extends TestCase
 {
     private const FIXTURE = __DIR__.'/../vendor/web-platform-tests/wpt/urlpattern/resources/urlpatterntestdata.json';
@@ -46,7 +80,7 @@ final class UrlPatternWptTest extends TestCase
     ];
 
     /**
-     * @return iterable<string, array{array<string, mixed>}>
+     * @return iterable<string, array{WptEntry}>
      */
     public static function provideWptTests(): iterable
     {
@@ -63,7 +97,7 @@ final class UrlPatternWptTest extends TestCase
 
         self::assertNotNull($contents);
 
-        /** @var list<array<string, mixed>> $entries */
+        /** @var list<WptEntry> $entries */
         $entries = json_decode($contents, true, flags: JSON_THROW_ON_ERROR);
 
         foreach ($entries as $index => $entry) {
@@ -71,6 +105,9 @@ final class UrlPatternWptTest extends TestCase
         }
     }
 
+    /**
+     * @param WptEntry $entry
+     */
     #[DataProvider('provideWptTests')]
     public function test_wpt_entry(array $entry): void
     {
@@ -78,7 +115,7 @@ final class UrlPatternWptTest extends TestCase
             try {
                 $this->createPattern($entry['pattern']);
             } catch (Throwable) {
-                self::assertTrue(true);
+                $this->addToAssertionCount(1);
 
                 return;
             }
@@ -98,12 +135,14 @@ final class UrlPatternWptTest extends TestCase
 
         $inputs = $entry['inputs'] ?? [];
         $input = $this->createInput($inputs[0] ?? []);
+        $baseUrl = $inputs[1] ?? null;
+        null === $baseUrl || is_string($baseUrl) || throw new LogicException('Unexpected input baseURL type: '.get_debug_type($baseUrl));
 
         if ('error' === ($entry['expected_match'] ?? null)) {
             try {
-                $pattern->extract($input);
+                $pattern->extract($input, $baseUrl);
             } catch (Throwable) {
-                self::assertFalse($pattern->match($input));
+                self::assertFalse($pattern->match($input, $baseUrl));
 
                 return;
             }
@@ -115,11 +154,11 @@ final class UrlPatternWptTest extends TestCase
 
         self::assertSame(
             is_array($expectedMatch),
-            $pattern->match($input),
+            $pattern->match($input, $baseUrl),
             'URLPattern::match() result.'
         );
 
-        $result = $pattern->extract($input);
+        $result = $pattern->extract($input, $baseUrl);
 
         if (!is_array($expectedMatch)) {
             self::assertNull($result);
@@ -129,7 +168,7 @@ final class UrlPatternWptTest extends TestCase
 
         self::assertNotNull($result);
 
-        $expectedInputs = $expectedMatch['inputs'] ?? $entry['inputs'];
+        $expectedInputs = $expectedMatch['inputs'] ?? $entry['inputs'] ?? [];
 
         self::assertCount(
             count($expectedInputs),
@@ -140,7 +179,7 @@ final class UrlPatternWptTest extends TestCase
         foreach ($expectedInputs as $index => $expectedInput) {
             self::assertSame(
                 $this->createInput($expectedInput),
-                (string) $result->inputs[$index],
+                $result->inputs[$index],
                 sprintf('URLPattern result input at index %d.', $index)
             );
         }
@@ -176,7 +215,43 @@ final class UrlPatternWptTest extends TestCase
     }
 
     /**
-     * @param list<mixed> $arguments
+     * Port of wpt/urlpattern/resources/urlpattern-hasregexpgroups-tests.js.
+     *
+     * @return iterable<string, array{WptInit, bool}>
+     */
+    public static function provideHasRegExpGroupsTests(): iterable
+    {
+        yield 'match-everything pattern' => [[], false];
+
+        foreach (array_keys(self::COMPONENTS) as $component) {
+            yield 'wildcard in '.$component => [[$component => '*'], false];
+            yield 'segment wildcard in '.$component => [[$component => ':foo'], false];
+            yield 'optional segment wildcard in '.$component => [[$component => ':foo?'], false];
+            yield 'named regexp group in '.$component => [[$component => ':foo(hi)'], true];
+            yield 'anonymous regexp group in '.$component => [[$component => '(hi)'], true];
+
+            // These components are more narrow in what they accept in any case.
+            if ('protocol' !== $component && 'port' !== $component) {
+                yield 'wildcards mixed in with fixed text and wildcards in '.$component => [[$component => 'a-{:hello}-z-*-a'], false];
+                yield 'regexp groups mixed in with fixed text and wildcards in '.$component => [[$component => 'a-(hi)-z-(lo)-a'], true];
+            }
+        }
+
+        yield 'complex pathname with no regexp' => [['pathname' => '/a/:foo/:baz?/b/*'], false];
+        yield 'complex pathname with regexp' => [['pathname' => '/a/:foo/:baz([a-z]+)?/b/*'], true];
+    }
+
+    /**
+     * @param WptInit $init
+     */
+    #[DataProvider('provideHasRegExpGroupsTests')]
+    public function test_has_regexp_groups(array $init, bool $expected): void
+    {
+        self::assertSame($expected, $this->createPattern([$init])->hasRegexpGroup);
+    }
+
+    /**
+     * @param list<WptInit|WptOptions|string> $arguments
      */
     private function createPattern(array $arguments): UrlPattern
     {
@@ -185,21 +260,26 @@ final class UrlPatternWptTest extends TestCase
         if (is_string($input)) {
             $baseUrl = $arguments[1] ?? null;
             $options = $arguments[2] ?? [];
+            if (is_array($baseUrl)) {
+                $options = $baseUrl;
+                $baseUrl = null;
+            }
         } else {
+            // A base URL given as a separate argument is not allowed with a URLPatternInit.
+            !is_string($arguments[1] ?? null) || throw new LogicException('A baseURL argument cannot be used with a URLPatternInit.');
             $baseUrl = $input['baseURL'] ?? null;
             $options = $arguments[1] ?? [];
         }
 
-        if (null !== $baseUrl && !is_string($baseUrl)) {
-            throw new \LogicException(sprintf(
-                'Unexpected baseURL type: %s',
-                get_debug_type($baseUrl),
-            ));
-        }
+        null === $baseUrl || is_string($baseUrl) || throw new LogicException('Unexpected baseURL type: '.get_debug_type($baseUrl));
 
         $matchMode = ($options['ignoreCase'] ?? false)
             ? MatchMode::CaseInsensitive
             : MatchMode::CaseSensitive;
+
+        if (is_string($input)) {
+            return UrlPattern::from($input, null === $baseUrl ? null : new Url($baseUrl), $matchMode);
+        }
 
         return (new UrlPatternBuilder(
             scheme: $input['protocol'] ?? null,
@@ -216,51 +296,36 @@ final class UrlPatternWptTest extends TestCase
         );
     }
 
-    private function createInput(string|array $input): string
+    /**
+     * Converts a WPT URLPatternInit input into the array input supported by UrlPattern.
+     *
+     * @param WptInit|string $input
+     *
+     * @return string|array<string, string|null>
+     */
+    private function createInput(string|array $input): string|array
     {
         if (is_string($input)) {
             return $input;
         }
 
-        $builder = (new \Uri\Rfc3986\UriBuilder())
-            ->setScheme($input['protocol'] ?? null)
-            ->setHost($input['hostname'] ?? null)
-            ->setPort(
-                isset($input['port']) && '' !== $input['port']
-                    ? (int) $input['port']
-                    : null
-            )
-            ->setPath($input['pathname'] ?? '')
-            ->setQuery($input['search'] ?? null)
-            ->setFragment($input['hash'] ?? null);
-
-        if (
-            isset($input['hostname'])
-            && (isset($input['username']) || isset($input['password']))
-        ) {
-            $username = $input['username'] ?? '';
-            $password = $input['password'] ?? '';
-
-            $builder->setUserInfo(
-                '' === $password ? $username : $username.':'.$password
-            );
+        $result = [];
+        foreach ($input as $key => $value) {
+            $result[self::COMPONENTS[$key] ?? ('baseURL' === $key ? 'baseUrl' : $key)] = $value;
         }
 
-        $baseUrl = null === ($input['baseURL'] ?? null)
-            ? null
-            : new \Uri\Rfc3986\Uri($input['baseURL']);
-
-        return $builder->build($baseUrl)->toString();
+        return $result;
     }
 
     /**
      * Reproduces the WPT runner's inferred expected component pattern.
      *
-     * @param array<string, mixed> $entry
+     * @param WptEntry $entry
      */
     private function expectedPatternComponent(array $entry, string $component): string
     {
-        $expected = $entry['expected_obj'][$component] ?? null;
+        $expectedObj = $entry['expected_obj'] ?? null;
+        $expected = is_array($expectedObj) ? ($expectedObj[$component] ?? null) : null;
 
         if (null !== $expected) {
             return $expected;
@@ -279,8 +344,8 @@ final class UrlPatternWptTest extends TestCase
         if (is_array($patternInput)) {
             $value = $patternInput[$component] ?? null;
 
-            if (null !== $value && '' !== $value) {
-                return (string) $value;
+            if (is_string($value) && '' !== $value) {
+                return $value;
             }
 
             foreach (self::EARLIER_COMPONENTS[$component] as $earlierComponent) {
@@ -300,7 +365,7 @@ final class UrlPatternWptTest extends TestCase
     }
 
     /**
-     * @param list<mixed> $arguments
+     * @param list<WptInit|WptOptions|string> $arguments
      */
     private function patternBaseUrl(array $arguments): ?Url
     {
@@ -310,7 +375,9 @@ final class UrlPatternWptTest extends TestCase
             ? ($patternInput['baseURL'] ?? null)
             : null;
 
-        $baseUrl ??= $arguments[1] ?? null;
+        if (null === $baseUrl && is_string($patternInput) && is_string($arguments[1] ?? null)) {
+            $baseUrl = $arguments[1];
+        }
 
         return null === $baseUrl ? null : new Url($baseUrl);
     }
@@ -318,7 +385,7 @@ final class UrlPatternWptTest extends TestCase
     private function baseUrlComponent(Url $url, string $component): string
     {
         return match ($component) {
-            'protocol' => (string) $url->getScheme(),
+            'protocol' => $url->getScheme(),
             'hostname' => (string) $url->getAsciiHost(),
             'port' => (string) $url->getPort(),
             'pathname' => $url->getPath(),
@@ -328,4 +395,3 @@ final class UrlPatternWptTest extends TestCase
         };
     }
 }
-

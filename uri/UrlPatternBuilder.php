@@ -18,10 +18,12 @@ use League\Uri\Contracts\Conditionable;
 use League\Uri\Contracts\Transformable;
 use League\Uri\Contracts\UriInterface;
 use League\Uri\Exceptions\SyntaxError;
+use League\Uri\UrlPattern\Canonicalizer;
 use League\Uri\UrlPattern\Component;
 use League\Uri\UrlPattern\ComponentName;
 use League\Uri\UrlPattern\MatchMode;
 use League\Uri\UrlPattern\Parser;
+use League\Uri\UrlPattern\PathToRegexp;
 use League\Uri\UrlPattern\PatternType;
 use Psr\Http\Message\UriInterface as Psr7UriInterface;
 use Stringable;
@@ -29,21 +31,23 @@ use Throwable;
 use Uri\Rfc3986\Uri as Rfc3986Uri;
 use Uri\WhatWg\Url as WhatWgUrl;
 
-use function array_filter;
 use function is_bool;
+use function str_ends_with;
+use function str_starts_with;
 use function strrpos;
+use function strtolower;
 use function substr;
 
 final class UrlPatternBuilder implements Conditionable, Transformable
 {
-    private ?Component $scheme = null;
-    private ?Component $username = null;
-    private ?Component $password = null;
-    private ?Component $host = null;
-    private ?Component $port = null;
-    private ?Component $path = null;
-    private ?Component $query = null;
-    private ?Component $fragment = null;
+    private ?string $scheme = null;
+    private ?string $username = null;
+    private ?string $password = null;
+    private ?string $host = null;
+    private ?string $port = null;
+    private ?string $path = null;
+    private ?string $query = null;
+    private ?string $fragment = null;
     private Rfc3986Uri|WhatWgUrl|Psr7UriInterface|UriInterface|null $baseUrl = null;
 
     public function __construct(
@@ -123,19 +127,31 @@ final class UrlPatternBuilder implements Conditionable, Transformable
         MatchMode $matchMode = MatchMode::CaseSensitive,
         ?PatternType $type = null
     ): UrlPattern {
-        $components = array_filter(
-            $this->applyBaseUrl([
-                ComponentName::Scheme->value => $this->scheme ?? null,
-                ComponentName::Username->value => $this->username ?? null,
-                ComponentName::Password->value => $this->password ?? null,
-                ComponentName::Host->value => $this->host ?? null,
-                ComponentName::Port->value => $this->port ?? null,
-                ComponentName::Path->value => $this->path ?? null,
-                ComponentName::Query->value => $this->query ?? null,
-                ComponentName::Fragment->value => $this->fragment ?? null,
-            ]),
-            static fn (?Component $component): bool => $component instanceof Component
-        );
+        $init = $this->processInit();
+        if (null !== $init[ComponentName::Scheme->value]
+            && Canonicalizer::isSpecialScheme($init[ComponentName::Scheme->value])
+            && null !== $init[ComponentName::Port->value]
+            && (string) UriScheme::tryFrom($init[ComponentName::Scheme->value])?->port() === $init[ComponentName::Port->value]
+        ) {
+            $init[ComponentName::Port->value] = '';
+        }
+
+        $components = [];
+        foreach ($init as $name => $pattern) {
+            if (null === $pattern) {
+                continue;
+            }
+
+            $componentName = ComponentName::from($name);
+            $components[$name] = match ($componentName) {
+                ComponentName::Path => Component::fromPattern(
+                    $pattern,
+                    $componentName,
+                    !($components[ComponentName::Scheme->value] ?? Component::fromAsterisk())->matchesSpecialScheme()
+                ),
+                default => Component::fromPattern($pattern, $componentName),
+            };
+        }
 
         return match ($type) {
             null => new UrlPattern($components, $matchMode),
@@ -149,71 +165,136 @@ final class UrlPatternBuilder implements Conditionable, Transformable
     }
 
     /**
-     * @return array<non-empty-string, Component>
+     * @see https://urlpattern.spec.whatwg.org/#process-a-urlpatterninit
+     *
+     * @return array<value-of<ComponentName>, ?string>
      */
-    private function applyBaseUrl(array $components): array
+    private function processInit(): array
     {
-        if (null === $this->baseUrl) {
-            return $components;
+        $result = [
+            ComponentName::Scheme->value => null,
+            ComponentName::Username->value => $this->username,
+            ComponentName::Password->value => $this->password,
+            ComponentName::Host->value => null,
+            ComponentName::Port->value => null,
+            ComponentName::Path->value => null,
+            ComponentName::Query->value => null,
+            ComponentName::Fragment->value => null,
+        ];
+
+        $baseUrl = $this->baseUrl;
+        if (null !== $baseUrl) {
+            $escape = PathToRegexp::escapePatternString(...);
+            $hasScheme = null !== $this->scheme;
+            $hasHost = $hasScheme || null !== $this->host;
+            $hasPort = $hasHost || null !== $this->port;
+            $hasPath = $hasPort || null !== $this->path;
+            $hasQuery = $hasPath || null !== $this->query;
+
+            if (!$hasScheme) {
+                $result[ComponentName::Scheme->value] = $escape((string) $baseUrl->getScheme());
+            }
+
+            if (!$hasHost) {
+                $result[ComponentName::Host->value] = $escape((string) ($baseUrl instanceof WhatWgUrl ? $baseUrl->getAsciiHost() : $baseUrl->getHost()));
+            }
+
+            if (!$hasPort) {
+                $result[ComponentName::Port->value] = (string) $baseUrl->getPort();
+            }
+
+            if (!$hasPath) {
+                $result[ComponentName::Path->value] = $escape($baseUrl->getPath());
+            }
+
+            if (!$hasQuery) {
+                $result[ComponentName::Query->value] = $escape((string) $baseUrl->getQuery());
+            }
+
+            if (!$hasQuery && null === $this->fragment) {
+                $result[ComponentName::Fragment->value] = $escape((string) $baseUrl->getFragment());
+            }
         }
 
-        $hasScheme = isset($components[ComponentName::Scheme->value]);
-        $hasHost = isset($components[ComponentName::Host->value]);
-        $hasPort = isset($components[ComponentName::Port->value]);
-
-        if (! $hasScheme) {
-            $baseScheme = (string) $this->baseUrl->getScheme();
-            $components[ComponentName::Scheme->value] = '' !== $baseScheme
-                ? Component::fromPattern($baseScheme, ComponentName::Scheme)
-                : Component::fromAsterisk();
+        if (null !== $this->scheme) {
+            $result[ComponentName::Scheme->value] = $this->scheme;
         }
 
-        if (! $hasScheme && ! $hasHost) {
-            $baseHost = (string) ($this->baseUrl instanceof WhatWgUrl ? $this->baseUrl->getAsciiHost() : $this->baseUrl->getHost());
-            $components[ComponentName::Host->value] = '' !== $baseHost
-                ? Component::fromPattern($baseHost, ComponentName::Host)
-                : Component::fromAsterisk();
+        if (null !== $this->host) {
+            $result[ComponentName::Host->value] = $this->host;
         }
 
-        if (! $hasPort && ! $hasScheme && ! $hasHost) {
-            $basePort = $this->baseUrl->getPort();
-            $components[ComponentName::Port->value] = null !== $basePort
-                ? Component::fromPattern((string) $basePort, ComponentName::Port)
-                : Component::fromEmpty();
+        if (null !== $this->port) {
+            $result[ComponentName::Port->value] = $this->port;
         }
 
-        $basePath = $this->baseUrl->getPath();
-        $components[ComponentName::Path->value] = match (true) {
-            !isset($components[ComponentName::Path->value]) => '' !== $basePath ? Component::fromPattern($basePath, ComponentName::Path) : Component::fromAsterisk(),
-            default => self::resolvePathname($components[ComponentName::Path->value], $basePath),
-        };
+        if (null !== $this->path) {
+            $path = $this->path;
+            if (null !== $baseUrl && !self::hasOpaquePath($baseUrl) && !self::isAbsolutePathname($path)) {
+                $basePath = PathToRegexp::escapePatternString($baseUrl->getPath());
+                $slash = strrpos($basePath, '/');
+                if (false !== $slash) {
+                    $path = substr($basePath, 0, $slash + 1).$path;
+                }
+            }
 
-        return $components;
+            $result[ComponentName::Path->value] = $path;
+        }
+
+        if (null !== $this->query) {
+            $result[ComponentName::Query->value] = $this->query;
+        }
+
+        if (null !== $this->fragment) {
+            $result[ComponentName::Fragment->value] = $this->fragment;
+        }
+
+        return $result;
     }
 
-    private static function resolvePathname(Component $pathname, string $basePathname): Component
+    private static function hasOpaquePath(Rfc3986Uri|WhatWgUrl|Psr7UriInterface|UriInterface $baseUrl): bool
     {
-        if (str_starts_with($pathname->pattern, '/')) {
-            return $pathname;
-        }
+        $path = $baseUrl->getPath();
 
-        $slash = strrpos($basePathname, '/');
-
-        $pattern = false === $slash
-            ? $pathname->pattern
-            : substr($basePathname, 0, $slash + 1).$pathname->pattern;
-
-        return Component::fromPattern($pattern, ComponentName::Path);
+        return '' !== $path
+            && '/' !== $path[0]
+            && !Canonicalizer::isSpecialScheme(strtolower((string) $baseUrl->getScheme()));
     }
 
-    private static function filter(Component|BackedEnum|Stringable|string|null $component, ComponentName $name): ?Component
+    /**
+     * @see https://urlpattern.spec.whatwg.org/#is-an-absolute-pathname
+     */
+    private static function isAbsolutePathname(string $path): bool
     {
-        return match (true) {
+        return str_starts_with($path, '/')
+            || str_starts_with($path, '\\/')
+            || str_starts_with($path, '{/');
+    }
+
+    /**
+     * @throws SyntaxError
+     */
+    private static function filter(Component|BackedEnum|Stringable|string|null $component, ComponentName $name): ?string
+    {
+        $component = match (true) {
             null === $component => null,
-            $component instanceof Component => Component::fromPattern($component->pattern, $name),
-            $component instanceof BackedEnum => Component::fromPattern((string) $component->value, $name),
-            default => Component::fromPattern((string) $component, $name),
+            $component instanceof Component => $component->pattern,
+            $component instanceof BackedEnum => (string) $component->value,
+            default => (string) $component,
         };
+
+        if (null !== $component) {
+            $component = match (true) {
+                ComponentName::Scheme === $name && str_ends_with($component, ':') => substr($component, 0, -1),
+                ComponentName::Query === $name && str_starts_with($component, '?'),
+                ComponentName::Fragment === $name && str_starts_with($component, '#') => substr($component, 1),
+                default => $component,
+            };
+
+            Component::fromPattern($component, $name);
+        }
+
+        return $component;
     }
 
     public function scheme(Component|BackedEnum|Stringable|string|null $scheme): self

@@ -110,7 +110,8 @@
         "phpunit:no-polyfill": "Runs unit and functional testing without uri-polyfill",
         "phpunit:no-coverage": "Runs unit and functional testing without code-coverage",
         "benchmark": "Runs performance benchmark on several key classes of the library",
-        "test": "Runs full test suite except for the benchmark"
+        "test": "Runs full test suite except for the benchmark",
+        "update-test-fixtures": "Update externals compliance tests data and fixtures"
     },
     "minimum-stability": "dev",
     "prefer-stable": true,

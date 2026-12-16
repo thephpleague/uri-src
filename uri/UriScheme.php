@@ -13,6 +13,7 @@ declare(strict_types=1);
 
 namespace League\Uri;
 
+use League\Uri\Exceptions\SyntaxError;
 use ValueError;
 
 /*
@@ -85,6 +86,34 @@ enum UriScheme: string
     case Vnc = 'vnc';
     case Wais = 'wais';
     case Xmpp = 'xmpp';
+
+    /**
+     * @return list<UriScheme>
+     */
+    public static function whatWgSpecial(): array
+    {
+        return [
+            self::Ftp,
+            self::Http,
+            self::Https,
+            self::Ws,
+            self::Wss,
+        ];
+    }
+
+    public static function tryFromString(string $value): ?self
+    {
+        return match (true) {
+            '' === $value => null,
+            1 === preg_match('/^[A-Za-z][-+.A-Za-z0-9]*$/', $value) => self::tryFrom(strtolower($value)),
+            default => throw new SyntaxError('Invalid protocol "'.$value.'".'),
+        };
+    }
+
+    public static function fromString(string $value): self
+    {
+        return self::tryFromString($value) ?? throw new ValueError('Unknown protocol "'.$value.'".');
+    }
 
     public function port(): ?int
     {
