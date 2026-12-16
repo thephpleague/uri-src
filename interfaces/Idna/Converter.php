@@ -154,22 +154,22 @@ final class Converter
             return Result::fromIntl(['result' => '', 'isTransitionalDifferent' => false, 'errors' => Error::EMPTY_LABEL->value]);
         }
 
-        $beStrict = ValidationMode::Strict === $mode;
         $result = strtolower($domain);
-        if (!$beStrict && 1 !== preg_match('/[^\x00-\x7F]/', $domain) && 1 !== preg_match('/(^|\.)xn--/', $result)) {
+        if (ValidationMode::Strict !== $mode && 1 !== preg_match('/[^\x00-\x7F]/', $domain) && 1 !== preg_match('/(^|\.)xn--/', $result)) {
             return Result::fromIntl(['result' => $result, 'isTransitionalDifferent' => false, 'errors' => Error::NONE->value]);
         }
 
         FeatureDetection::supportsIdn();
 
-        $options = Option::new()->nonTransitionalToAscii()->checkBidi()->checkContextJ();
-        if ($beStrict) {
-            $options = $options->useSTD3Rules();
-        }
+        $options = Option::new()
+            ->nonTransitionalToAscii()
+            ->checkBidi()
+            ->checkContextJ()
+            ->when(ValidationMode::Strict === $mode, fn (Option $options) => $options->useSTD3Rules());
 
         idn_to_ascii($domain, $options->toBytes(), INTL_IDNA_VARIANT_UTS46, $idnaInfo);
         $errors = $idnaInfo['errors'] ?? Error::DISALLOWED->value;
-        if (!$beStrict) {
+        if (ValidationMode::Strict !== $mode) {
             foreach (self::WHATWG_IGNORED_ERRORS as $ignored) {
                 $errors &= ~$ignored->value;
             }

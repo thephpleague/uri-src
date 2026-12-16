@@ -8,6 +8,7 @@ All Notable changes to `League\Uri\Interfaces` will be documented in this file
 
 - `Converter::domainToAscii` implements the WHATWG URL "domain to ASCII" algorithm
 - `Idna\ValidationMode` enum to select the lenient or strict validation of `Converter::domainToAscii`
+- `Idna\Option` implements the Conditionable interface
 
 ### Fixed
 
