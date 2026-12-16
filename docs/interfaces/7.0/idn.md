@@ -192,3 +192,33 @@ Converter::isIdn('％００.com'); // return false - The host is invalid
 Converter::isIdn('bébé.be');   // return true
 Converter::isIdn('www.xn--85x722f.xn--55qx5d.cn');  // return true - a IDN host in its ascii form
 ````
+
+## WHATWG domain to ASCII
+
+<p class="message-notice">since version <code>7.11.0</code></p>
+
+`Converter::toAscii` follows RFC 3986 and IDNA2008. If you need to process a host the way a browser does,
+use `Converter::domainToAscii`, which implements the
+[WHATWG domain to ASCII](https://url.spec.whatwg.org/#concept-domain-to-ascii) algorithm and returns a `Result`.
+The method:
+
+- always applies UTS #46 processing, so ASCII `xn--` labels are validated too;
+- uses non-transitional processing with the Bidi and ContextJ checks; options can not be changed;
+- with the default `ValidationMode::Lenient`, accepts empty labels, labels longer than 63 bytes, labels with leading or trailing hyphens
+  and non STD3 code points like `_` or `{`; use `ValidationMode::Strict` (the WHATWG `beStrict` flag) to reject them;
+- reports an error if the converted domain is the empty string.
+
+The domain must already be percent-decoded. Forbidden domain code points are not checked: the WHATWG host parser
+does this after the conversion.
+
+```php
+<?php
+
+use League\Uri\Idna\Converter;
+use League\Uri\Idna\ValidationMode;
+
+Converter::domainToAscii('Bébé.BE')->domain();          // returns 'xn--bb-bjab.be'
+Converter::domainToAscii('a_b.com')->hasErrors();        // returns false
+Converter::domainToAscii('a_b.com', ValidationMode::Strict)->hasErrors(); // returns true
+Converter::domainToAscii('xn--zz')->hasErrors();         // returns true
+```

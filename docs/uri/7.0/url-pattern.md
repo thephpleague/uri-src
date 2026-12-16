@@ -48,6 +48,19 @@ uses PHP-oriented names and types where they differ from the WHATWG API.
 | `URLPatternComponentResult::groups` | `UrlPattern\ComponentResult::variables()` |
 
 - `UrlPattern\Result` contain only the extracted values; they do not retain the `UrlPattern` instance or the pattern strings used for extraction.
+- `UrlPattern::match()` and `UrlPattern::extract()` accept an optional base URL as their second argument.
+- Like the WHATWG `URLPatternInit` dictionary, both methods also accept an array of URL components keyed by the
+  PHP component names (`scheme`, `username`, `password`, `host`, `port`, `path`, `query`, `fragment`) with an
+  optional `baseUrl` key. The base URL argument can not be used with an array input.
+- Pattern components are canonicalized and normalized as described by the specification, e.g. `/foo/(.*)` is exposed as `/foo/*`.
+
+```php
+use League\Uri\UrlPattern;
+
+$pattern = UrlPattern::from('https://example.com/books/:id');
+$pattern->match('./books/123', 'https://example.com/');        // true
+$pattern->match(['path' => '/books/123', 'baseUrl' => 'https://example.com']); // true
+```
 
 ## Usage
 
