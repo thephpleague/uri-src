@@ -20,6 +20,9 @@ use PHPUnit\Framework\Attributes\RequiresPhpExtension;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 
+use function array_combine;
+use function array_map;
+
 #[CoversClass(Canonicalizer::class)]
 final class CanonicalizerTest extends TestCase
 {
@@ -391,7 +394,177 @@ final class CanonicalizerTest extends TestCase
     {
         self::assertTrue(Canonicalizer::isSpecialScheme('https'));
         self::assertTrue(Canonicalizer::isSpecialScheme('ws'));
+        self::assertTrue(Canonicalizer::isSpecialScheme('file'));
         self::assertFalse(Canonicalizer::isSpecialScheme('foo'));
         self::assertFalse(Canonicalizer::isSpecialScheme(''));
+    }
+
+    /**
+     * Expected values are the components returned by the WHATWG URL parser
+     * (PHP 8.5 Uri\WhatWg\Url); they are hardcoded so the test does not depend on it.
+     *
+     * @param list<string> $expected
+     */
+    #[Test]
+    #[DataProvider('provideUrls')]
+    public function it_parses_an_absolute_url_like_the_whatwg_url_parser(string $input, array $expected): void
+    {
+        $names = array_map(static fn (ComponentName $name): string => $name->value, ComponentName::cases());
+
+        self::assertSame(array_combine($names, $expected), Canonicalizer::url($input));
+    }
+
+    public static function provideUrls(): iterable
+    {
+        yield '"https://EXAMPLE.com/"' => ['https://EXAMPLE.com/', ['https', '', '', 'example.com', '', '/', '', '']];
+        yield '"https://example.com:443/a/../b"' => ['https://example.com:443/a/../b', ['https', '', '', 'example.com', '', '/b', '', '']];
+        yield '"https://example.com/a/%2e%2E/b"' => ['https://example.com/a/%2e%2E/b', ['https', '', '', 'example.com', '', '/b', '', '']];
+        yield '"https://example.com"' => ['https://example.com', ['https', '', '', 'example.com', '', '/', '', '']];
+        yield '"https://example.com/%7Efoo/%41"' => ['https://example.com/%7Efoo/%41', ['https', '', '', 'example.com', '', '/%7Efoo/%41', '', '']];
+        yield '"https://example.com/%c3%a9"' => ['https://example.com/%c3%a9', ['https', '', '', 'example.com', '', '/%c3%a9', '', '']];
+        yield '"https://0x7f.1/"' => ['https://0x7f.1/', ['https', '', '', '127.0.0.1', '', '/', '', '']];
+        yield '"https://[0:0::1]/"' => ['https://[0:0::1]/', ['https', '', '', '[::1]', '', '/', '', '']];
+        yield '"HTTP://example.com:80/foo"' => ['HTTP://example.com:80/foo', ['http', '', '', 'example.com', '', '/foo', '', '']];
+        yield '"foo://EXAMPLE.com/a/../b"' => ['foo://EXAMPLE.com/a/../b', ['foo', '', '', 'EXAMPLE.com', '', '/b', '', '']];
+        yield '"https://example.com/{a}|^`"' => ['https://example.com/{a}|^`', ['https', '', '', 'example.com', '', '/%7Ba%7D|%5E%60', '', '']];
+        yield '"https://example.com/./a/./b/"' => ['https://example.com/./a/./b/', ['https', '', '', 'example.com', '', '/a/b/', '', '']];
+        yield '"file:///C:/a/../b"' => ['file:///C:/a/../b', ['file', '', '', '', '', '/C:/b', '', '']];
+        yield '"file://localhost/x"' => ['file://localhost/x', ['file', '', '', '', '', '/x', '', '']];
+        yield '"file:foo"' => ['file:foo', ['file', '', '', '', '', '/foo', '', '']];
+        yield '"ws://example.com:80"' => ['ws://example.com:80', ['ws', '', '', 'example.com', '', '/', '', '']];
+        yield '"https://example.com?"' => ['https://example.com?', ['https', '', '', 'example.com', '', '/', '', '']];
+        yield '"https://example.com#"' => ['https://example.com#', ['https', '', '', 'example.com', '', '/', '', '']];
+        yield '"foo://"' => ['foo://', ['foo', '', '', '', '', '', '', '']];
+        yield '"foo:"' => ['foo:', ['foo', '', '', '', '', '', '', '']];
+        yield '"mailto:Foo@Bar.com"' => ['mailto:Foo@Bar.com', ['mailto', '', '', '', '', 'Foo@Bar.com', '', '']];
+        yield '"https://example.com/a b?q=a b#f g"' => ['https://example.com/a b?q=a b#f g', ['https', '', '', 'example.com', '', '/a%20b', 'q=a%20b', 'f%20g']];
+        yield '"  https://example.com/a\\tb\\n?q=1\\r  "' => ["  https://example.com/a\tb\n?q=1\r  ", ['https', '', '', 'example.com', '', '/ab', 'q=1', '']];
+        yield '"https://example.com/a\\u0001b?#\\u0000"' => ["https://example.com/a\x01b?\x7F#\x00", ['https', '', '', 'example.com', '', '/a%01b', '%7F', '']];
+        yield '"https://example.com/\\"<>`\'?\\"<>`\'#\\"<>`\'"' => ['https://example.com/"<>`\'?"<>`\'#"<>`\'', ['https', '', '', 'example.com', '', '/%22%3C%3E%60\'', '%22%3C%3E`%27', '%22%3C%3E%60\'']];
+        yield '"https://us er:pa ss@example.com/"' => ['https://us er:pa ss@example.com/', ['https', 'us%20er', 'pa%20ss', 'example.com', '', '/', '', '']];
+        yield '"https://example.com/%20/ /%2"' => ['https://example.com/%20/ /%2', ['https', '', '', 'example.com', '', '/%20/%20/%2', '', '']];
+        yield '"mailto:a b?x y"' => ['mailto:a b?x y', ['mailto', '', '', '', '', 'a b', 'x%20y', '']];
+        yield '"mailto:%20a b"' => ['mailto:%20a b', ['mailto', '', '', '', '', '%20a b', '', '']];
+        yield '"mailto:a\\u0001 b#x"' => ["mailto:a\x01 b#x", ['mailto', '', '', '', '', 'a%01 b', '', 'x']];
+        yield '"data:text/plain,hello world"' => ['data:text/plain,hello world', ['data', '', '', '', '', 'text/plain,hello world', '', '']];
+        yield '"javascript:alert(1 + 1)"' => ['javascript:alert(1 + 1)', ['javascript', '', '', '', '', 'alert(1 + 1)', '', '']];
+        yield '"foo://us er@host/"' => ['foo://us er@host/', ['foo', 'us%20er', '', 'host', '', '/', '', '']];
+        yield '"https://example.com/a\\\\b"' => ['https://example.com/a\\b', ['https', '', '', 'example.com', '', '/a/b', '', '']];
+        yield '"https:\\\\\\\\example.com\\\\a"' => ['https:\\\\example.com\\a', ['https', '', '', 'example.com', '', '/a', '', '']];
+        yield '"HTTPS:\\\\\\\\example.com"' => ['HTTPS:\\\\example.com', ['https', '', '', 'example.com', '', '/', '', '']];
+        yield '"https://example.com/a?b\\\\c#d\\\\e"' => ['https://example.com/a?b\\c#d\\e', ['https', '', '', 'example.com', '', '/a', 'b\\c', 'd\\e']];
+        yield '"https://user:p@ss@example.com/"' => ['https://user:p@ss@example.com/', ['https', 'user', 'p%40ss', 'example.com', '', '/', '', '']];
+        yield '"https://a@b@c@example.com/"' => ['https://a@b@c@example.com/', ['https', 'a%40b%40c', '', 'example.com', '', '/', '', '']];
+        yield '"https:example.com/x"' => ['https:example.com/x', ['https', '', '', 'example.com', '', '/x', '', '']];
+        yield '"https:/example.com/x"' => ['https:/example.com/x', ['https', '', '', 'example.com', '', '/x', '', '']];
+        yield '"https:///example.com/x"' => ['https:///example.com/x', ['https', '', '', 'example.com', '', '/x', '', '']];
+        yield '"file:/foo"' => ['file:/foo', ['file', '', '', '', '', '/foo', '', '']];
+        yield '"file:///a?b\'c"' => ['file:///a?b\'c', ['file', '', '', '', '', '/a', 'b%27c', '']];
+        // PHP 8.5 returns "exAmple.com"; the WHATWG host parser percent-decodes then lowercases the domain.
+        yield 'percent-encoded domain' => ['https://ex%41mple.com/', ['https', '', '', 'example.com', '', '/', '', '']];
+    }
+
+    /**
+     * @param list<string> $expected
+     */
+    #[Test]
+    #[DataProvider('provideRelativeUrls')]
+    public function it_parses_a_relative_url_without_a_scheme(string $input, array $expected): void
+    {
+        $names = array_map(static fn (ComponentName $name): string => $name->value, ComponentName::cases());
+
+        self::assertSame(array_combine($names, $expected), Canonicalizer::url($input));
+    }
+
+    public static function provideRelativeUrls(): iterable
+    {
+        yield 'absolute path' => ['/users/42', ['', '', '', '', '', '/users/42', '', '']];
+        yield 'path with dot segments' => ['/a/./b/../c', ['', '', '', '', '', '/a/c', '', '']];
+        yield 'path with spaces, query and fragment' => ['/a b?c d#e f', ['', '', '', '', '', '/a%20b', 'c%20d', 'e%20f']];
+        yield 'percent-encoded path' => ['/%F0%9F%8D%85', ['', '', '', '', '', '/%F0%9F%8D%85', '', '']];
+        yield 'network path' => ['//EXAMPLE.com:8080/a', ['', '', '', 'example.com', '8080', '/a', '', '']];
+    }
+
+    #[Test]
+    #[DataProvider('provideInvalidUrls')]
+    public function it_rejects_an_invalid_url(string $input): void
+    {
+        $this->expectException(SyntaxError::class);
+
+        Canonicalizer::url($input);
+    }
+
+    public static function provideInvalidUrls(): iterable
+    {
+        yield 'space in a special host' => ['https://exa mple.com/'];
+        yield 'space in an opaque host' => ['foo://exa mple.com/'];
+        yield 'space in the port' => ['https://example.com:8 0/'];
+        yield 'space in an opaque host port' => ['foo://host:8 0/'];
+        yield 'empty special host' => ['http://:80/'];
+        yield 'out of range port' => ['https://example.com:65536/'];
+        yield 'unclosed IPv6 host' => ['https://[::1/'];
+        yield 'backslash in an opaque host' => ['foo://a\\b/c\\d'];
+        yield 'port in a file host' => ['file://example.com:443/x'];
+        yield 'userinfo in a file host' => ['file://user:pass@example.com/x'];
+    }
+
+    /**
+     * Expected values are the components returned by the WHATWG URL parser
+     * (PHP 8.5 Uri\WhatWg\Url::parse($input, $baseUrl)); they are hardcoded
+     * so the test does not depend on it.
+     *
+     * @param list<string> $expected
+     */
+    #[Test]
+    #[DataProvider('provideResolvedUrls')]
+    public function it_resolves_a_url_against_a_base_url_like_the_whatwg_url_parser(string $input, string $baseUrl, array $expected): void
+    {
+        $names = array_map(static fn (ComponentName $name): string => $name->value, ComponentName::cases());
+
+        self::assertSame(array_combine($names, $expected), Canonicalizer::resolve($input, $baseUrl));
+    }
+
+    public static function provideResolvedUrls(): iterable
+    {
+        $base = 'https://example.com/a/b?q#f';
+
+        yield 'relative path' => ['c', $base, ['https', '', '', 'example.com', '', '/a/c', '', '']];
+        yield 'dot segments above the root' => ['../../../c', $base, ['https', '', '', 'example.com', '', '/c', '', '']];
+        yield 'percent-encoded dot segments' => ['%2e%2e/c', $base, ['https', '', '', 'example.com', '', '/c', '', '']];
+        yield 'empty input' => ['', $base, ['https', '', '', 'example.com', '', '/a/b', 'q', '']];
+        yield 'query only' => ['?y', $base, ['https', '', '', 'example.com', '', '/a/b', 'y', '']];
+        yield 'fragment only' => ['#g', $base, ['https', '', '', 'example.com', '', '/a/b', 'q', 'g']];
+        yield 'spaces are encoded' => ['a b?x y#z w', $base, ['https', '', '', 'example.com', '', '/a/a%20b', 'x%20y', 'z%20w']];
+        yield 'backslash as a path separator' => ['..\\c', $base, ['https', '', '', 'example.com', '', '/c', '', '']];
+        yield 'backslashes as a network path' => ['\\\\other\\x', $base, ['https', '', '', 'other', '', '/x', '', '']];
+        yield 'extra slashes before the authority' => ['///other/x', $base, ['https', '', '', 'other', '', '/x', '', '']];
+        yield 'special scheme repeating the base scheme' => ['https:c', $base, ['https', '', '', 'example.com', '', '/a/c', '', '']];
+        yield 'special scheme with an absolute path' => ['https:/c', $base, ['https', '', '', 'example.com', '', '/c', '', '']];
+        yield 'another special scheme' => ['http:c', $base, ['http', '', '', 'c', '', '/', '', '']];
+        yield 'base userinfo and port are kept' => ['c', 'http://u:p@example.com:8080/a/', ['http', 'u', 'p', 'example.com', '8080', '/a/c', '', '']];
+        yield 'non special base' => ['../c', 'foo://h/a/b?x', ['foo', '', '', 'h', '', '/c', '', '']];
+        yield 'non special scheme repeating the base scheme' => ['foo:bar', 'foo://h/a/b', ['foo', '', '', '', '', 'bar', '', '']];
+        yield 'opaque path base with a fragment' => ['#g', 'foo:opaque', ['foo', '', '', '', '', 'opaque', '', 'g']];
+        yield 'file windows drive letter is kept' => ['/c', 'file:///C:/dir/file', ['file', '', '', '', '', '/C:/c', '', '']];
+        yield 'file windows drive letter is not removed' => ['../../../c', 'file:///C:/dir/file', ['file', '', '', '', '', '/C:/c', '', '']];
+        yield 'file host is kept' => ['/c', 'file://host/a/b', ['file', '', '', 'host', '', '/c', '', '']];
+    }
+
+    #[Test]
+    #[DataProvider('provideUnresolvableUrls')]
+    public function it_rejects_a_url_that_can_not_be_resolved(string $input, string $baseUrl): void
+    {
+        $this->expectException(SyntaxError::class);
+
+        Canonicalizer::resolve($input, $baseUrl);
+    }
+
+    public static function provideUnresolvableUrls(): iterable
+    {
+        yield 'relative base URL' => ['c', '/a/b'];
+        yield 'opaque path base without a fragment' => ['c', 'foo:opaque'];
+        yield 'opaque path base with an empty input' => ['', 'foo:opaque'];
+        yield 'port in a file host' => ['//example.com:443/x', 'file:///a'];
+        yield 'empty special host' => ['//', 'https://example.com/'];
     }
 }

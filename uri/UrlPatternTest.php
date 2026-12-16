@@ -155,6 +155,17 @@ final class UrlPatternTest extends TestCase
     }
 
     #[Test]
+    public function it_canonicalizes_a_string_input_without_a_whatwg_url_parser(): void
+    {
+        $pattern = UrlPattern::from('https://example.com/a%20b/:id');
+
+        self::assertTrue($pattern->match('HTTPS://EXAMPLE.com:443/x/../a b/42'));
+        self::assertTrue($pattern->match("  https:\\\\example.com\\a b\\42\t "));
+        self::assertFalse($pattern->match('https://example.com:8443/a b/42'));
+        self::assertFalse($pattern->match('https://exa mple.com/a b/42'));
+    }
+
+    #[Test]
     public function it_rejects_unexpected_uri_components(): void
     {
         $pattern = UrlPatternBuilder::from('/users/:id')->build();

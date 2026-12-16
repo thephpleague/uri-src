@@ -35,7 +35,6 @@ use function array_fill_keys;
 use function array_filter;
 use function array_key_exists;
 use function array_map;
-use function class_exists;
 use function explode;
 use function get_debug_type;
 use function is_array;
@@ -236,68 +235,23 @@ final class UrlPattern
             }
         }
 
-        if (null !== $baseUrl || (!$input instanceof Rfc3986Uri && !$input instanceof WhatWgUrl && !$input instanceof UriInterface && !$input instanceof Psr7UriInterface)) {
-            $input = self::toUrlString($input);
-            $url = self::parseUrl($input, $baseUrl);
-            if (null !== $url) {
-                return self::urlComponents($url);
-            }
-
-            if (null !== $baseUrl) {
+        if (null !== $baseUrl) {
+            try {
+                return Canonicalizer::resolve(self::toUrlString($input), self::toUrlString($baseUrl));
+            } catch (SyntaxError) {
                 return null;
             }
-
-            $components = UriString::parse($input);
-
-            return [
-                ComponentName::Scheme->value => (string) $components['scheme'],
-                ComponentName::Username->value => (string) $components['user'],
-                ComponentName::Password->value => (string) $components['pass'],
-                ComponentName::Host->value => (string) $components['host'],
-                ComponentName::Port->value => (string) $components['port'],
-                ComponentName::Path->value => $components['path'],
-                ComponentName::Query->value => (string) $components['query'],
-                ComponentName::Fragment->value => (string) $components['fragment'],
-            ];
         }
 
-        return self::urlComponents($input);
-    }
+        if ($input instanceof Rfc3986Uri || $input instanceof WhatWgUrl || $input instanceof UriInterface || $input instanceof Psr7UriInterface) {
+            return self::urlComponents($input);
+        }
 
-    /**
-     * @throws MissingFeature
-     */
-    private static function assertWhatWgUrlSupport(): void
-    {
-        class_exists(WhatWgUrl::class) || throw new MissingFeature('Support for '.WhatWgUrl::class.' requires PHP8.5+ or a polyfill. Run "composer require league/uri-polyfill" or use you own polyfill.');
-    }
-
-    private static function parseUrl(
-        string $input,
-        Rfc3986Uri|WhatWgUrl|BackedEnum|Stringable|string|null $baseUrl
-    ): ?WhatWgUrl {
-        if (!class_exists(WhatWgUrl::class)) {
-            if (null !== $baseUrl) {
-                self::assertWhatWgUrlSupport();
-            }
-
+        try {
+            return Canonicalizer::url(self::toUrlString($input));
+        } catch (SyntaxError) {
             return null;
         }
-
-        if (null !== $baseUrl) {
-            $baseUrl = match (true) {
-                $baseUrl instanceof WhatWgUrl => $baseUrl,
-                $baseUrl instanceof Rfc3986Uri => WhatWgUrl::parse($baseUrl->toString()),
-                $baseUrl instanceof BackedEnum => WhatWgUrl::parse((string) $baseUrl->value),
-                default => WhatWgUrl::parse((string) $baseUrl),
-            };
-
-            if (null === $baseUrl) {
-                return null;
-            }
-        }
-
-        return WhatWgUrl::parse($input, $baseUrl);
     }
 
     /**
@@ -351,11 +305,7 @@ final class UrlPattern
      */
     private static function processInit(array $init): array
     {
-        $value = static function (ComponentName $name) use ($init): ?string {
-            $component = $init[$name->value] ?? null;
-
-            return null === $component ? null : (string) $component;
-        };
+        $value = static fn (ComponentName $name): ?string => $init[$name->value] ?? null;
 
         $scheme = $value(ComponentName::Scheme);
         $username = $value(ComponentName::Username);
@@ -368,12 +318,10 @@ final class UrlPattern
 
         $result = array_fill_keys(array_map(static fn (ComponentName $name): string => $name->value, ComponentName::cases()), '');
 
-        $baseUrl = null;
+        $baseComponents = null;
         if (null !== ($init['baseUrl'] ?? null)) {
-            self::assertWhatWgUrlSupport();
-            $baseUrl = WhatWgUrl::parse((string) $init['baseUrl']);
-            null !== $baseUrl || throw new SyntaxError('The base URL `'.$init['baseUrl'].'` is invalid.');
-            $baseComponents = self::urlComponents($baseUrl);
+            $baseComponents = Canonicalizer::url((string) $init['baseUrl']);
+            '' !== $baseComponents[ComponentName::Scheme->value] || throw new SyntaxError('The base URL `'.$init['baseUrl'].'` must be an absolute URL.');
             $has = static fn (?string ...$values): bool => [] !== array_filter($values, static fn (?string $v): bool => null !== $v);
 
             if (null === $scheme) {
@@ -432,8 +380,8 @@ final class UrlPattern
         }
 
         if (null !== $path) {
-            if (null !== $baseUrl && !str_starts_with($path, '/') && (Canonicalizer::isSpecialScheme($baseUrl->getScheme()) || str_starts_with($baseUrl->getPath(), '/'))) {
-                $basePath = $baseUrl->getPath();
+            if (null !== $baseComponents && !str_starts_with($path, '/') && (Canonicalizer::isSpecialScheme($baseComponents[ComponentName::Scheme->value]) || str_starts_with($baseComponents[ComponentName::Path->value], '/'))) {
+                $basePath = $baseComponents[ComponentName::Path->value];
                 $slash = strrpos($basePath, '/');
                 if (false !== $slash) {
                     $path = substr($basePath, 0, $slash + 1).$path;

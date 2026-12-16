@@ -16,6 +16,10 @@ namespace League\Uri;
 use League\Uri\Exceptions\SyntaxError;
 use ValueError;
 
+use function in_array;
+use function preg_match;
+use function strtolower;
+
 /*
  *  Supported schemes and corresponding default port.
  *
@@ -98,6 +102,7 @@ enum UriScheme: string
             self::Https,
             self::Ws,
             self::Wss,
+            self::File,
         ];
     }
 
@@ -188,14 +193,7 @@ enum UriScheme: string
 
     public function isWhatWgSpecial(): bool
     {
-        return match ($this) {
-            self::Ftp,
-            self::Http,
-            self::Https,
-            self::Ws,
-            self::Wss => true,
-            default => false,
-        };
+        return in_array($this, self::whatWgSpecial(), true);
     }
 
     /**

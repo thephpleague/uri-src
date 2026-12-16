@@ -48,7 +48,8 @@ final class UrlPatternBuilder implements Conditionable, Transformable
     private ?string $path = null;
     private ?string $query = null;
     private ?string $fragment = null;
-    private Rfc3986Uri|WhatWgUrl|Psr7UriInterface|UriInterface|null $baseUrl = null;
+    /** @var array<value-of<ComponentName>, string>|null */
+    private ?array $baseUrl = null;
 
     public function __construct(
         Component|BackedEnum|Stringable|string|null $scheme = null,
@@ -192,27 +193,27 @@ final class UrlPatternBuilder implements Conditionable, Transformable
             $hasQuery = $hasPath || null !== $this->query;
 
             if (!$hasScheme) {
-                $result[ComponentName::Scheme->value] = $escape((string) $baseUrl->getScheme());
+                $result[ComponentName::Scheme->value] = $escape($baseUrl[ComponentName::Scheme->value]);
             }
 
             if (!$hasHost) {
-                $result[ComponentName::Host->value] = $escape((string) ($baseUrl instanceof WhatWgUrl ? $baseUrl->getAsciiHost() : $baseUrl->getHost()));
+                $result[ComponentName::Host->value] = $escape($baseUrl[ComponentName::Host->value]);
             }
 
             if (!$hasPort) {
-                $result[ComponentName::Port->value] = (string) $baseUrl->getPort();
+                $result[ComponentName::Port->value] = $baseUrl[ComponentName::Port->value];
             }
 
             if (!$hasPath) {
-                $result[ComponentName::Path->value] = $escape($baseUrl->getPath());
+                $result[ComponentName::Path->value] = $escape($baseUrl[ComponentName::Path->value]);
             }
 
             if (!$hasQuery) {
-                $result[ComponentName::Query->value] = $escape((string) $baseUrl->getQuery());
+                $result[ComponentName::Query->value] = $escape($baseUrl[ComponentName::Query->value]);
             }
 
             if (!$hasQuery && null === $this->fragment) {
-                $result[ComponentName::Fragment->value] = $escape((string) $baseUrl->getFragment());
+                $result[ComponentName::Fragment->value] = $escape($baseUrl[ComponentName::Fragment->value]);
             }
         }
 
@@ -231,7 +232,7 @@ final class UrlPatternBuilder implements Conditionable, Transformable
         if (null !== $this->path) {
             $path = $this->path;
             if (null !== $baseUrl && !self::hasOpaquePath($baseUrl) && !self::isAbsolutePathname($path)) {
-                $basePath = PathToRegexp::escapePatternString($baseUrl->getPath());
+                $basePath = PathToRegexp::escapePatternString($baseUrl[ComponentName::Path->value]);
                 $slash = strrpos($basePath, '/');
                 if (false !== $slash) {
                     $path = substr($basePath, 0, $slash + 1).$path;
@@ -252,13 +253,16 @@ final class UrlPatternBuilder implements Conditionable, Transformable
         return $result;
     }
 
-    private static function hasOpaquePath(Rfc3986Uri|WhatWgUrl|Psr7UriInterface|UriInterface $baseUrl): bool
+    /**
+     * @param array<value-of<ComponentName>, string> $baseUrl
+     */
+    private static function hasOpaquePath(array $baseUrl): bool
     {
-        $path = $baseUrl->getPath();
+        $path = $baseUrl[ComponentName::Path->value];
 
         return '' !== $path
             && '/' !== $path[0]
-            && !Canonicalizer::isSpecialScheme(strtolower((string) $baseUrl->getScheme()));
+            && !Canonicalizer::isSpecialScheme(strtolower($baseUrl[ComponentName::Scheme->value]));
     }
 
     /**
@@ -361,17 +365,26 @@ final class UrlPatternBuilder implements Conditionable, Transformable
             return $this;
         }
 
-        $baseUrl = match (true) {
+        // A URL string is parsed with the WHATWG URL rules, without depending on a WHATWG URL implementation.
+        $components = match (true) {
             $baseUrl instanceof Rfc3986Uri,
             $baseUrl instanceof WhatWgUrl,
             $baseUrl instanceof UriInterface,
-            $baseUrl instanceof Psr7UriInterface => $baseUrl,
-            default => Uri::new($baseUrl),
+            $baseUrl instanceof Psr7UriInterface => [
+                ComponentName::Scheme->value => (string) $baseUrl->getScheme(),
+                ComponentName::Host->value => (string) ($baseUrl instanceof WhatWgUrl ? $baseUrl->getAsciiHost() : $baseUrl->getHost()),
+                ComponentName::Port->value => (string) $baseUrl->getPort(),
+                ComponentName::Path->value => $baseUrl->getPath(),
+                ComponentName::Query->value => (string) $baseUrl->getQuery(),
+                ComponentName::Fragment->value => (string) $baseUrl->getFragment(),
+            ],
+            $baseUrl instanceof BackedEnum => Canonicalizer::url((string) $baseUrl->value),
+            default => Canonicalizer::url((string) $baseUrl),
         };
 
-        '' !== (string) $baseUrl->getScheme() ||  throw new SyntaxError('The BaseUrl must represent an absolute URI.');
+        '' !== $components[ComponentName::Scheme->value] || throw new SyntaxError('The BaseUrl must represent an absolute URI.');
 
-        $this->baseUrl = $baseUrl;
+        $this->baseUrl = $components;
 
         return $this;
     }
