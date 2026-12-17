@@ -23,7 +23,7 @@ use League\Uri\Components\Path;
 $absolutePath = Path::new("/path/to/the/sky/");
 $absolutePath->isAbsolute();       //return true
 $absolutePath->hasTrailingSlash(); //return true
-echo $absolutePath-;               //displays '/path/to/the/sky/'
+echo $absolutePath;                //displays '/path/to/the/sky/'
 
 $relativePath = $absolutePath->withoutTrailingSlash();
 $relativePath->isAbsolute();       //return true;

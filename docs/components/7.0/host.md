@@ -139,7 +139,7 @@ $ipfuture->isIpv6();       //return false
 $ipfuture->isIpFuture();   //return true
 $ipfuture->getIpVersion(); //return '32'
 
-$domain = Host::new('thephpleague.com'):
+$domain = Host::new('thephpleague.com');
 $domain->isIp();         //return false
 $domain->isIpv4();       //return false
 $domain->isIpv6();       //return false

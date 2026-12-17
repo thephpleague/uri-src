@@ -65,7 +65,7 @@ $newUri = Modifier::from('http://example.com?q=value#fragment')->appendQuery('q=
 echo $newUri::class; // return League\Uri\Modifier
 echo $newUri;                 // 'http://example.com?q=value&q=new.Value#fragment'
 echo $newUri->getUriString(); // 'http://example.com?q=value&q=new.Value#fragment'
-$newUri->getUri()::class // return League\Uri\Uri
+$newUri->getUri()::class; // return League\Uri\Uri
 ```
 
 the `League\Uri\IPv4Normalizer` class is deprecated, you need to use the `League\Uri\Ipv4\Converter` class instead

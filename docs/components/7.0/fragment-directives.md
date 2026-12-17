@@ -29,7 +29,7 @@ $fragment = new FragmentDirectives(
     new TextDirective(start: 'attributes', end: 'attribute', prefix: 'Deprecated'),
     GenericDirective::fromString('foo=bar'),
     'unknownDirective'
-));
+);
 
 echo $fragment->toString();
 //returns ":~:text=Deprecated-,attributes,attribute&foo=bar&unknownDirective"
@@ -86,8 +86,8 @@ the `IteratorAggregate` interface to allow iterating over all the `Directives`, 
 ```php
 $fragment = new FragmentDirectives(
     new TextDirective(start: 'attributes', end: 'attribute', prefix: 'Deprecated'),
-    GenericDirective::fromString('foo=bar').
-));
+    GenericDirective::fromString('foo=bar'),
+);
 
 foreach ($fragment as $directive) {
     echo $directive->toString();
@@ -104,7 +104,7 @@ FragmentDirectives::prepend(FragmentDirective|Stringable|string ...$directives):
 FragmentDirectives::replace(int $offset, FragmentDirective|Stringable|string $directive): self;
 FragmentDirectives::remove(int ...$offset): self;
 FragmentDirectives::slice(int $offset, ?int $length = null): self;
-FragmentDirectives::filter(callabck $callback): self;
+FragmentDirectives::filter(callable $callback): self;
 ```
 
 <p class="message-notice">All the modifying methods return a new instance to make the class immutable.</p>
@@ -113,8 +113,7 @@ FragmentDirectives::filter(callabck $callback): self;
 $fragment = new FragmentDirectives();
 $newFragment = $fragment
     ->append(GenericDirective::fromString('foo=bar'))
-    ->prepend(new TextDirective(start: 'attributes', end: 'attribute', prefix: 'Deprecated'))
-));
+    ->prepend(new TextDirective(start: 'attributes', end: 'attribute', prefix: 'Deprecated'));
 
 $fragment->equals($newFragment); //returns false
 ```

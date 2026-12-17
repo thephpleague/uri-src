@@ -449,7 +449,7 @@ echo Modifier::wrap($uri)
 Prepends a submitted query string to the URI object to be modified. When prepending two query strings with the same key value the submitted query string value is added to the return query string without modifying the URI query string value.
 
 ```php
-$uri = Http::new("http://example.com/test.php?kingkong=toto&foo=bar+baz#doc3")
+$uri = Http::new("http://example.com/test.php?kingkong=toto&foo=bar+baz#doc3");
 echo Modifier::wrap($uri)
     ->prependQuery('kingkong=godzilla&toto')
     ->unwrap()
@@ -462,7 +462,7 @@ echo Modifier::wrap($uri)
 Appends a submitted query string to the URI object to be modified. When appending two query strings with the same key value the submitted query string value is added to the return query string without modifying the URI query string value.
 
 ```php
-$uri = Http::new("http://example.com/test.php?kingkong=toto&foo=bar+baz#doc3")
+$uri = Http::new("http://example.com/test.php?kingkong=toto&foo=bar+baz#doc3");
 echo Modifier::wrap($uri)
     ->appendQuery('kingkong=godzilla&toto')
     ->unwrap()
@@ -477,7 +477,7 @@ the same key value the submitted query string value is added to the return query
 string without modifying the URI query string value.
 
 ```php
-$uri = Http::new("http://example.com/test.php?kingkong=toto&foo=bar+baz#doc3")
+$uri = Http::new("http://example.com/test.php?kingkong=toto&foo=bar+baz#doc3");
 echo Modifier::wrap($uri)
     ->appendQueryPairs([['kingkong', 'godzilla'], ['toto', null]])
     ->unwrap()
@@ -492,7 +492,7 @@ with the same key value the submitted query string value is added to the return 
 string without modifying the URI query string value.
 
 ```php
-$uri = Http::new("http://example.com/test.php?kingkong=toto&foo=bar+baz#doc3")
+$uri = Http::new("http://example.com/test.php?kingkong=toto&foo=bar+baz#doc3");
 echo Modifier::wrap($uri)
     ->appendQueryParameters(['kingkong' => 'godzilla', 'toto' => ''])
     ->unwrap()
@@ -1150,7 +1150,7 @@ echo Modifier::wrap("http://www.example.com/path/to/the/sky/")
 
 ```php
 echo Modifier::wrap("http://www.example.com/path/to/the/sky/")
-    ->removeSegments(-1, -2])
+    ->removeSegments(-1, -2)
     ->unwrap()
     ->getPath();
 //display "/path/the/"
@@ -1400,7 +1400,7 @@ use Uri\WhatWg\Url;
 
 $uri = new Url("http://www.example.com/path/to/the/sky/#section2:~:text=foo,bar&unknownDirective&text=yes");
 echo Modifier::wrap($uri)
-    ->retainFragmentDirectives(fn ()
+    ->retainFragmentDirectives()
     ->unwrap()
     ->getFragment();
 // display ":~:text=foo,bar&text=yes"
