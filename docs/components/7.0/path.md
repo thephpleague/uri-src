@@ -30,7 +30,7 @@ $relativePath->isAbsolute();       //return true;
 $relativePath->hasTrailingSlash(); //return false
 echo $relativePath;                //displays '/path/to/the/sky'
 
-$noSlash = $relativePath->withLeadingSlash();
+$noSlash = $relativePath->withoutLeadingSlash();
 $noSlash->isAbsolute();       //return false;
 $noSlash->hasTrailingSlash(); //return false
 echo $noSlash;                //displays 'path/to/the/sky'

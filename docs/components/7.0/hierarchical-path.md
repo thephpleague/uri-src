@@ -94,7 +94,6 @@ $path->get(0);          //return 'path'
 $path->get(23);         //return null
 $path->get(-1);         //return 'sky'
 $path->get(-23);        //return null
-$path->get(-23, 'now'); //return 'now'
 ```
 
 <p class="message-notice"><code>keys</code> always decode the submitted value to process the segment data.</p>

@@ -66,8 +66,8 @@ Scheme::new('Http')->isWebsocket(); // return false
 if you are using a special scheme via its `Scheme::isSpecial` or `Scheme::isWhatWgSpecial` method:
 
 ```php
-Scheme::new('file')->isWhatWgSpecial(); // return false
-Scheme::new('file')->isSpecial(); // return true
+Scheme::new('data')->isWhatWgSpecial(); // return false
+Scheme::new('data')->isSpecial(); // return true
 ```
 
 ## Port Number Registry
