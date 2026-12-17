@@ -147,7 +147,7 @@ This method expects a single argument which is a string, a scalar or an object w
 ```php
 $query    = Query::fromRFC3986('foo=bar&john=doe');
 $newQuery = $query->append('foo=baz');
-$newQuery->__toString(); //return foo=bar&foo=baz&john=doe
+$newQuery->__toString(); //return foo=bar&john=doe&foo=baz
 // a new foo parameter is added
 ```
 
@@ -452,7 +452,7 @@ submitted `$key`.
 ```php
 $query = Query::fromRFC3986('foo=bar&foo=BAZ&p=y+olo&z=');
 $query->getAll('foo');   //return ['bar', 'BAZ']
-$query->getAll('gweta');  //return null
+$query->getAll('gweta');  //return []
 ```
 
 <p class="message-info">The returned data are fully decoded.</p>

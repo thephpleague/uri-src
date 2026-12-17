@@ -143,7 +143,7 @@ BaseUri::from("/🍣🍺")->isRelativePath(); //returns false
 Tells whether the given URI object represents the same document.
 
 ```php
-BaseUri::from(Http::new("example.com?foo=bar#🏳️‍🌈"))->isSameDocument("exAMpLE.com?foo=bar#🍣🍺"); //returns true
+BaseUri::from(Http::new("http://example.com?foo=bar#🏳️‍🌈"))->isSameDocument("http://exAMpLE.com?foo=bar#🍣🍺"); //returns true
 ```
 
 ### BaseUri::hasIDN
