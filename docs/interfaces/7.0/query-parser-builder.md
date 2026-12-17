@@ -283,7 +283,7 @@ $converter = Converter::new(';')
 
 $keyValuePairs = QueryString::parseFromValue('foo=bar&url=https://example.com?foo[2]=bar#fragment');
 
-echo QueryString::buildFromPairs($keyValuePairs, $converter));
+echo QueryString::buildFromPairs($keyValuePairs, $converter);
 // displays foo=bar;url=https://example.com?foo[2]=bar#fragment
 ```
 

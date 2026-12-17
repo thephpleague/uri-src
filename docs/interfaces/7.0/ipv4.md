@@ -67,7 +67,7 @@ either its IPv4 mapped IPv6 address representation or its 6to4 notation.
 
 ```php
 $converter = Converter::fromEnvironment();
-$converter->toDecimal('[2002:0000:0000::]') // returns 0.0.0.0
+$converter->toDecimal('[2002:0000:0000::]'); // returns 0.0.0.0
 $converter->toIPv6UsingMapping('0xc0a80201'); // returns "[::ffff:192.168.2.1]"
 $converter->toIPv6Using6to4('0xc0a80201');    // returns "[2002:c0a8:0201::]"
 ```

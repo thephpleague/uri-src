@@ -680,7 +680,7 @@ The class implements PHP's `Countable` and `IteratorAggregate` interfaces. This 
 count the number of pairs and use the `foreach` construct to iterate over them.
 
 ```php
-$query = new Query::fromRFC1738('foo=bar&p=y+olo&z=');
+$query = Query::fromRFC1738('foo=bar&p=y+olo&z=');
 $query->isEmpty(); //return false
 $query->isNotEmpty(); //return true
 count($query); //return 3

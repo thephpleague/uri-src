@@ -125,7 +125,7 @@ Tells whether the given URI object represents an opaque URI. An URI is said to b
 opaque if and only if it is absolute but does not have an authority
 
 ```php
-BaseUri::from("email:john@example.com?subject=🏳️‍🌈"))->isOpaque(); //returns true
+BaseUri::from("email:john@example.com?subject=🏳️‍🌈")->isOpaque(); //returns true
 BaseUri::from("/🍣🍺")->isOpaque(); //returns false
 ```
 
@@ -198,7 +198,7 @@ Because the origin property does not exist in the RFC3986 specification this add
 - For non-absolute URI the method will return `null`
 
 ```php
-BaseUri::from((Http::new('/path/to/endpoint'))->origin(); //returns null
+BaseUri::from(Http::new('/path/to/endpoint'))->origin(); //returns null
 ```
 
 ### BaseUri::unixPath and BaseUri::windowsPath
