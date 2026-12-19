@@ -1030,6 +1030,7 @@ final class UriStringTest extends TestCase
             'double dot 8'            => [$baseUri, '../../../../g', 'http://a/g'],
             'double dot 9'            => [$baseUri, 'g/../h' ,       'http://a/b/c/h'],
             'mulitple slashes'        => [$baseUri, 'foo////g',      'http://a/b/c/foo////g'],
+            'empty segment after an overshooting double dot' => [$baseUri, '../../../..//g', 'http://a//g'],
             'complex path 1'          => [$baseUri, ';x',            'http://a/b/c/;x'],
             'complex path 2'          => [$baseUri, 'g;x',           'http://a/b/c/g;x'],
             'complex path 3'          => [$baseUri, 'g;x?y#s',       'http://a/b/c/g;x?y#s'],
@@ -1246,6 +1247,8 @@ final class UriStringTest extends TestCase
         yield 'overshoot then dir'    => ['path' => '/../a/b',          'expected' => '/a/b'];
         yield 'overshoot then dot'    => ['path' => '/.././g',          'expected' => '/g'];
         yield 'bare dotdot absolute'  => ['path' => '/..',              'expected' => '/'];
+        yield 'overshoot empty segment' => ['path' => '/..//g',         'expected' => '//g'];
+        yield 'overshoot deep empty'  => ['path' => '/a/../..//b/./c', 'expected' => '//b/c'];
 
         // Absolute paths that never overshoot must be unchanged.
         yield 'absolute plain'        => ['path' => '/a/b/../c',        'expected' => '/a/c'];
