@@ -449,7 +449,10 @@ final class UriString
 
         $reducer = function (array $carry, string $segment): array {
             if ('..' === $segment) {
-                array_pop($carry);
+                // [''] is the root of an absolute path, not an empty segment that ".." can remove
+                if ([''] !== $carry) {
+                    array_pop($carry);
+                }
 
                 return $carry;
             }
