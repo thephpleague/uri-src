@@ -1030,6 +1030,7 @@ final class UriStringTest extends TestCase
             'double dot 8'            => [$baseUri, '../../../../g', 'http://a/g'],
             'double dot 9'            => [$baseUri, 'g/../h' ,       'http://a/b/c/h'],
             'mulitple slashes'        => [$baseUri, 'foo////g',      'http://a/b/c/foo////g'],
+            'empty segment after an overshooting double dot' => [$baseUri, '../../../..//g', 'http://a//g'],
             'complex path 1'          => [$baseUri, ';x',            'http://a/b/c/;x'],
             'complex path 2'          => [$baseUri, 'g;x',           'http://a/b/c/g;x'],
             'complex path 3'          => [$baseUri, 'g;x?y#s',       'http://a/b/c/g;x?y#s'],
@@ -1190,6 +1191,14 @@ final class UriStringTest extends TestCase
         self::assertSame('foo:/c', UriString::resolve('../../c', 'foo:/a/b'));
     }
 
+    public function test_it_protects_a_resolved_path_starting_with_two_slashes_without_authority(): void
+    {
+        self::assertSame('a:/.//g', UriString::resolve('/..//g', 'a:/b'));
+        self::assertSame('a:/.//g', UriString::resolve('/a/..//g', 'a:/b'));
+        self::assertSame('a:/.//g', UriString::resolve('/.//g', 'a:/b'));
+        self::assertSame('a:/.//g', UriString::resolve('a:/..//g', 'b:/c'));
+    }
+
     #[DataProvider('rootlessBaseResolutionProvider')]
     public function test_it_keeps_the_path_rootless_when_resolving_against_a_rootless_base(string $uri, string $baseUri, string $expected): void
     {
@@ -1246,6 +1255,8 @@ final class UriStringTest extends TestCase
         yield 'overshoot then dir'    => ['path' => '/../a/b',          'expected' => '/a/b'];
         yield 'overshoot then dot'    => ['path' => '/.././g',          'expected' => '/g'];
         yield 'bare dotdot absolute'  => ['path' => '/..',              'expected' => '/'];
+        yield 'overshoot empty segment' => ['path' => '/..//g',         'expected' => '//g'];
+        yield 'overshoot deep empty'  => ['path' => '/a/../..//b/./c', 'expected' => '//b/c'];
 
         // Absolute paths that never overshoot must be unchanged.
         yield 'absolute plain'        => ['path' => '/a/b/../c',        'expected' => '/a/c'];
