@@ -412,6 +412,11 @@ final class UriString
             $path = '/'.$path;
         }
 
+        // A path starting with `//` would be interpreted as an authority.
+        if (null === $authority && str_starts_with($path, '//')) {
+            $path = '/.'.$path;
+        }
+
         if (null !== $uriComponents['scheme'] && '' !== $uriComponents['scheme']) {
             return self::buildUri($uriComponents['scheme'], $authority, $path, $uriComponents['query'], $uriComponents['fragment']);
         }
@@ -425,6 +430,10 @@ final class UriString
         $path = self::removeDotSegments($resolvedPath);
         if ('' !== $path && '/' !== $path[0] && null !== $baseAuthority) {
             $path = '/'.$path;
+        }
+
+        if (null === $baseAuthority && str_starts_with($path, '//')) {
+            $path = '/.'.$path;
         }
 
         return self::buildUri($baseUriComponents['scheme'], $baseAuthority, $path, $query, $uriComponents['fragment']);

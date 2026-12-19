@@ -1191,6 +1191,14 @@ final class UriStringTest extends TestCase
         self::assertSame('foo:/c', UriString::resolve('../../c', 'foo:/a/b'));
     }
 
+    public function test_it_protects_a_resolved_path_starting_with_two_slashes_without_authority(): void
+    {
+        self::assertSame('a:/.//g', UriString::resolve('/..//g', 'a:/b'));
+        self::assertSame('a:/.//g', UriString::resolve('/a/..//g', 'a:/b'));
+        self::assertSame('a:/.//g', UriString::resolve('/.//g', 'a:/b'));
+        self::assertSame('a:/.//g', UriString::resolve('a:/..//g', 'b:/c'));
+    }
+
     #[DataProvider('rootlessBaseResolutionProvider')]
     public function test_it_keeps_the_path_rootless_when_resolving_against_a_rootless_base(string $uri, string $baseUri, string $expected): void
     {
