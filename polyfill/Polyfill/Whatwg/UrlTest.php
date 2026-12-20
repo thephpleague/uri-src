@@ -362,6 +362,21 @@ final class UrlTest extends TestCase
         self::assertSame('bébé.be', $uri->getUnicodeHost());
     }
 
+    public function test_to_unicode_string_does_not_change_the_url(): void
+    {
+        $url = new Url('https://bébé.be/');
+        $serialized = serialize($url);
+
+        self::assertSame('https://bébé.be/', $url->toUnicodeString());
+        self::assertSame($serialized, serialize($url));
+        self::assertTrue($url->equals(new Url('https://bébé.be/')));
+
+        $url = new Url('foo://EXAMPLE.com/');
+        $url->toUnicodeString();
+
+        self::assertSame('foo://EXAMPLE.com/path', $url->withPath('/path')->toAsciiString());
+    }
+
     public function test_it_can_handle_null_bytes_in_fragment(): void
     {
         $url1 = new Url('https://example.com');

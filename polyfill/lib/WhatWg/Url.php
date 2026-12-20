@@ -19,7 +19,6 @@ use ReflectionClass;
 use ReflectionProperty;
 use Rowbot\Idna\Idna;
 use Rowbot\URL\BasicURLParser;
-use Rowbot\URL\Component\Host\NullHost;
 use Rowbot\URL\Component\Host\StringHost;
 use Rowbot\URL\ParserState;
 use Rowbot\URL\URL as WhatWgURL;
@@ -50,7 +49,6 @@ if (PHP_VERSION_ID < 80500) {
     {
         private const PORT_RANGE_MIN = 0;
         private const PORT_RANGE_MAX = 65535;
-        private const REGEXP_IDNA_PATTERN = '/[^\x20-\x7f]/';
 
         private WhatWgURL $url;
 
@@ -236,26 +234,7 @@ if (PHP_VERSION_ID < 80500) {
 
         private function setAsciiHost(): ?string
         {
-            $host = self::urlRecord($this)->host;
-            if ($host instanceof NullHost) {
-                return null;
-            }
-
-            $host = $this->url->hostname;
-            if ('' === $host || 1 !== preg_match(self::REGEXP_IDNA_PATTERN, $host)) {
-                return $host;
-            }
-
-            $result = Idna::toAscii($host, [
-                'CheckHyphens' => false,
-                'CheckBidi' => true,
-                'CheckJoiners' => true,
-                'UseSTD3ASCIIRules' => false,
-                'Transitional_Processing' => false,
-                'IgnoreInvalidPunycode' => false,
-            ]);
-
-            return $result->hasErrors() ? $host : $result->getDomain();
+            return self::urlRecord($this)->host->isNull() ? null : $this->url->hostname;
         }
 
         /**
@@ -420,22 +399,7 @@ if (PHP_VERSION_ID < 80500) {
 
         public function toAsciiString(): string
         {
-            if (null !== $this->urlAsciiString) {
-                return $this->urlAsciiString;
-            }
-
-            $asciiHost = $this->getAsciiHost();
-            if (null === $asciiHost || $this->getUnicodeHost() === $asciiHost) {
-                $this->urlAsciiString = $this->url->href;
-
-                return $this->urlAsciiString;
-            }
-
-            $urlRecord = self::urlRecord($this);
-            $urlRecord->host = new StringHost($asciiHost);
-            $this->urlAsciiString = $urlRecord->serializeURL();
-
-            return $this->urlAsciiString;
+            return $this->urlAsciiString ??= $this->url->href;
         }
 
         public function toUnicodeString(): string
@@ -451,7 +415,8 @@ if (PHP_VERSION_ID < 80500) {
                 return $this->urlUnicodeString;
             }
 
-            $urlRecord = self::urlRecord($this);
+            // the record belongs to the URL: changing its host would change the URL itself
+            $urlRecord = clone self::urlRecord($this);
             $urlRecord->host = new StringHost($unicodeHost);
             $this->urlUnicodeString = $urlRecord->serializeURL();
 
