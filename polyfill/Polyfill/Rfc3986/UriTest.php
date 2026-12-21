@@ -522,6 +522,16 @@ final class UriTest extends TestCase
     }
 
     #[Test]
+    public function it_can_remove_the_path_of_an_uri_with_an_authority(): void
+    {
+        $uri = (new Uri('https://example.com/foo/bar?q#f'))->withPath('');
+
+        self::assertSame('', $uri->getRawPath());
+        self::assertSame('https://example.com?q#f', $uri->toRawString());
+        self::assertSame('https://example.com', (new Uri('https://example.com'))->withPath('')->toRawString());
+    }
+
+    #[Test]
     public function it_does_not_guarantee_roundtripping_on_modification_part_1(): void
     {
         $uri1 = new Uri('path1');
