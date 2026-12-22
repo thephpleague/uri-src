@@ -376,7 +376,7 @@ if (PHP_VERSION_ID < 80500) {
         public function withPath(string $path): self
         {
             return match (true) {
-                ! str_starts_with($path, '/') && null !== UriString::buildAuthority($this->rawComponents) => throw new InvalidUriException('The specified path is malformed'),
+                '' !== $path && ! str_starts_with($path, '/') && null !== UriString::buildAuthority($this->rawComponents) => throw new InvalidUriException('The specified path is malformed'),
                 str_contains($path, "\0") => throw new ValueError('Argument #1 ($path) must not contain any null bytes'),
                 $path === $this->getRawPath() => $this,
                 Encoder::isPathEncoded($path) => $this->withComponent(['path' => $path]),
