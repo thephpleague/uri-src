@@ -547,6 +547,11 @@ final class QueryStringTest extends TestCase
             'query' => '[]=bar&[foo]=baz&key=qux',
             'expected' => 'key=qux',
         ];
+
+        yield 'query with an index starting with a bracket followed by more brackets' => [
+            'query' => 'a[[b][c]=1',
+            'expected' => 'a%5B%5Bb%5D%5Bc%5D=1',
+        ];
     }
 
     /**

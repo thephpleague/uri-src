@@ -494,9 +494,15 @@ final class QueryString
             $index = (string) array_key_last($data[$key]);
         }
 
-        $name = $index.$remaining;
+        if ('' === $remaining) {
+            $data[$key][$index] = $value;
 
-        $data[$key] = self::extractPhpVariable($data[$key], $name, $value, $extractMode);
+            return $data;
+        }
+
+        // the index is already known, joining it with the rest would split it again on its own "["
+        $child = $data[$key][$index] ?? null;
+        $data[$key][$index] = self::extractPhpVariable(['_' => $child], '_'.$remaining, $value, $extractMode)['_'];
 
         return $data;
     }
