@@ -469,7 +469,7 @@ final class QueryString
 
         $key = substr($name, 0, $leftBracketPosition);
         if ('' === $key) {
-            $key = '0';
+            return $data;
         }
 
         if (!array_key_exists($key, $data) || !is_array($data[$key])) {
@@ -481,12 +481,20 @@ final class QueryString
             $remaining = '';
         }
 
-        $name = substr($name, $leftBracketPosition + 1, $rightBracketPosition - $leftBracketPosition - 1).$remaining;
-        if ('' === $name) {
-            $data[$key][] = $value;
+        $index = substr($name, $leftBracketPosition + 1, $rightBracketPosition - $leftBracketPosition - 1);
+        if ('' === $index) {
+            if ('' === $remaining) {
+                $data[$key][] = $value;
 
-            return $data;
+                return $data;
+            }
+
+            // like parse_str, empty brackets followed by more brackets always add a new entry
+            $data[$key][] = [];
+            $index = (string) array_key_last($data[$key]);
         }
+
+        $name = $index.$remaining;
 
         $data[$key] = self::extractPhpVariable($data[$key], $name, $value, $extractMode);
 

@@ -522,6 +522,31 @@ final class QueryStringTest extends TestCase
             'query' => 'key[]9[]=bar',
             'expected' => 'key%5B0%5D=bar',
         ];
+
+        yield 'query with repeated empty bracets followed by a named index' => [
+            'query' => 'key[][foo]=bar&key[][foo]=baz',
+            'expected' => 'key%5B0%5D%5Bfoo%5D=bar&key%5B1%5D%5Bfoo%5D=baz',
+        ];
+
+        yield 'query with repeated empty bracets followed by different named indexes' => [
+            'query' => 'key[][foo]=bar&key[][baz]=qux',
+            'expected' => 'key%5B0%5D%5Bfoo%5D=bar&key%5B1%5D%5Bbaz%5D=qux',
+        ];
+
+        yield 'query with repeated two level empty bracets' => [
+            'query' => 'key[][]=bar&key[][]=baz',
+            'expected' => 'key%5B0%5D%5B0%5D=bar&key%5B1%5D%5B0%5D=baz',
+        ];
+
+        yield 'query with a simple value followed by empty bracets and a named index' => [
+            'query' => 'key[]=bar&key[][foo]=baz',
+            'expected' => 'key%5B0%5D=bar&key%5B1%5D%5Bfoo%5D=baz',
+        ];
+
+        yield 'query with an empty name before the bracets' => [
+            'query' => '[]=bar&[foo]=baz&key=qux',
+            'expected' => 'key=qux',
+        ];
     }
 
     /**
