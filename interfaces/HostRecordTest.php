@@ -14,6 +14,7 @@ namespace League\Uri;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
+use function rawurlencode;
 
 final class HostRecordTest extends TestCase
 {
@@ -118,6 +119,13 @@ final class HostRecordTest extends TestCase
             'isRegisteredName' => true,
             'isDomain' => false,
         ];
+
+        yield 'a host containing an encoded invalid character' => [
+            'host' => 'example.com%0A',
+            'isIp' => false,
+            'isRegisteredName' => true,
+            'isDomain' => false,
+        ];
     }
 
     #[Test]
@@ -134,5 +142,13 @@ final class HostRecordTest extends TestCase
         yield 'the same sequence inside a domain label' => ['host' => 'b%4%41.example.com'];
         yield 'a non-ASCII host with the same sequence' => ['host' => 'bé%4%41.com'];
         yield 'a percent sign followed by an encoded hex pair' => ['host' => 'x%%341'];
+        yield 'an invalid character in the host' => ['host' => "example.com\n"];
+        yield "an invalid character in the host - part 2" => ['host' => "www.exa\r\nmple.co.uk"];
+    }
+
+    public function it_will_preserve_encoded_invalid_chars_on_unicode_conversion(): void
+    {
+        $raw = 'example.com%0A';
+        self::assertSame($raw, HostRecord::from($raw)->toUnicode());
     }
 }

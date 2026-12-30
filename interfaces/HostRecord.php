@@ -58,6 +58,7 @@ final class HostRecord implements JsonSerializable
     private const REGEXP_PART_UNRESERVED = 'A-Za-z\d_\-.~';
     private const REGEXP_CHARS_ENCODED = ',%[A-Fa-f0-9]{2},';
     private const REGEXP_MALFORMED_ENCODING = ',%(?![A-Fa-f0-9]{2}),';
+    private const REGEXP_INVALID_URI_RFC3987_CHARS = '/[\x00-\x1f\x7f\s]/';
 
     /**
      * @see https://tools.ietf.org/html/rfc3986#section-3.2.2
@@ -171,10 +172,16 @@ final class HostRecord implements JsonSerializable
                 return $this->hostAsUnicode = $this->value;
             }
 
-            $this->hostAsUnicode = self::normalized($this->value);
-            $normalizedValue = str_contains($this->hostAsUnicode, '%') ? rawurldecode($this->hostAsUnicode) : $this->hostAsUnicode;
+            $hostAsUnicode = self::normalized($this->value);
+            $normalizedValue = str_contains($hostAsUnicode, '%') ? rawurldecode($hostAsUnicode) : $hostAsUnicode;
+            if (1 === preg_match(self::REGEXP_INVALID_URI_RFC3987_CHARS, $normalizedValue)) {
+                return $this->hostAsUnicode = $this->value;
+            }
+
             if (!self::isValidRegisteredName($normalizedValue)) {
-                return $this->hostAsUnicode;
+                $this->hostAsUnicode = $hostAsUnicode;
+
+                return $hostAsUnicode;
             }
 
             $result = IdnConverter::toUnicode($normalizedValue);
@@ -391,6 +398,7 @@ final class HostRecord implements JsonSerializable
             return $cache(new self($host, HostType::Ipv6, HostFormat::Ascii));
         }
 
+        1 !== preg_match(self::REGEXP_INVALID_URI_RFC3987_CHARS, $host) || throw new SyntaxError('The host `'.$host.'` contains invalid characters');
         1 !== preg_match(self::REGEXP_MALFORMED_ENCODING, $host) || throw new SyntaxError('`'.$host.'` is an invalid domain name : the host contains a malformed percent-encoded sequence.');
 
         $domainName = self::normalized($host);
