@@ -103,7 +103,7 @@ $arr = $parser->parse($query_string, '&');
 // ]
 ```
 
-<p class="message-warning"><code>QueryParser::parse</code> is not simlar to <code>parse_str</code>, <code>QueryParser::extract</code> is.</p>
+<p class="message-warning"><code>QueryParser::parse</code> is not similar to <code>parse_str</code>, <code>QueryParser::extract</code> is.</p>
 
 <p class="message-warning"><code>QueryParser::parse</code> and <code>QueryParser::extract</code> both convert the query string into an array but <code>QueryParser::parse</code> logic don't result in data loss.</p>
 

@@ -142,7 +142,7 @@ echo $host->withoutRootLabel() //display 'www.11.be'
 
 ### Normalization
 
-Whenever you create a new host your submitted data is normalized using non desctructive operations:
+Whenever you create a new host your submitted data is normalized using non destructive operations:
 
 - the host is lowercased;
 - the host is converted to its ascii representation;
