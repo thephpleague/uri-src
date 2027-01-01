@@ -1097,6 +1097,13 @@ final class QueryTest extends TestCase
             Query::new('barfoo[]=1')->withList('foo', ['x'])->toString()
         );
     }
+  
+    public function test_it_keeps_numeric_parameter_names_when_merging(): void
+    {
+        self::assertSame('1703988=&v=3', Query::new('1703988&v=2')->mergeParameters(['v' => 3])->toString());
+        self::assertSame('5=b&a=1', Query::new('5=a&a=1')->mergeParameters([5 => 'b'])->toString());
+        self::assertSame('5=a&7=b', Query::new('5=a')->mergeParameters([7 => 'b'])->toString());
+    }
 
     public function test_it_can_remove_parameters_list_like_parameters(): void
     {

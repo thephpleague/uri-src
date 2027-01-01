@@ -26,6 +26,7 @@ use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 use Psr\Http\Message\UriInterface as Psr7UriInterface;
 use Stringable;
+use Uri\Rfc3986\Uri as Rfc3986Uri;
 use Uri\WhatWg\Url;
 
 use const PHP_QUERY_RFC3986;
@@ -87,6 +88,14 @@ final class ModifierTest extends TestCase
     public function testMergeQueryParameters(iterable $parameters, string $expected): void
     {
         self::assertSame($expected, $this->modifier->mergeQueryParameters($parameters)->unwrap()->getQuery());
+    }
+
+    public function testMergeQueryParametersKeepsNumericNames(): void
+    {
+        self::assertSame(
+            'https://example.com/style.css?1703988=&v=3',
+            Modifier::wrap('https://example.com/style.css?1703988&v=2')->mergeQueryParameters(['v' => 3])->toString()
+        );
     }
 
     public static function validMergeQueryParametersProvider(): array
@@ -1288,6 +1297,15 @@ final class ModifierTest extends TestCase
         );
     }
 
+    public function testRedactUserInfoWithoutUserInfo(): void
+    {
+        $uri = 'https://example.com/path';
+
+        foreach ([Uri::new($uri), Http::new($uri), Utils::uriFor($uri), new Url($uri)] as $input) {
+            self::assertSame($uri, Modifier::wrap($input)->redactUserInfo()->toString());
+        }
+    }
+
     public function testRedactQueryPairs(): void
     {
         $uri = Modifier::wrap('https://example.com/page?token=abc&mode=edit&user=bob');
@@ -1341,6 +1359,43 @@ final class ModifierTest extends TestCase
         );
     }
 
+    #[DataProvider('providesPathsToRedact')]
+    public function testRedactSegmentsKeepsTheRestOfThePath(string $uri, string $expected): void
+    {
+        foreach ([Uri::new($uri), Http::new($uri), Utils::uriFor($uri), new Rfc3986Uri($uri)] as $input) {
+            $modifier = Modifier::wrap($input);
+
+            self::assertSame($expected, $modifier->redactPathSegments('john')->toString());
+            self::assertSame($expected, $modifier->redactPathNextSegments('users')->toString());
+            self::assertSame($expected, $modifier->redactPathSegmentsByOffset(-2)->toString());
+        }
+    }
+
+    public function testRedactSegmentsKeepsALeadingEmptySegment(): void
+    {
+        foreach ([Uri::new('https://example.com//users/john'), new Rfc3986Uri('https://example.com//users/john')] as $input) {
+            self::assertSame('https://example.com//users/*****', Modifier::wrap($input)->redactPathSegments('john')->toString());
+        }
+    }
+
+    public static function providesPathsToRedact(): iterable
+    {
+        yield 'absolute path with a host' => [
+            'uri' => 'https://example.com/users/john/orders',
+            'expected' => 'https://example.com/users/*****/orders',
+        ];
+
+        yield 'absolute path without a host' => [
+            'uri' => '/users/john/orders',
+            'expected' => '/users/*****/orders',
+        ];
+
+        yield 'relative path' => [
+            'uri' => 'users/john/orders',
+            'expected' => 'users/*****/orders',
+        ];
+    }
+
     public function testRedactionProducesNewInstance(): void
     {
         $uri = Modifier::wrap('https://example.com/user/john');
@@ -1363,5 +1418,54 @@ final class ModifierTest extends TestCase
                 ->redactQueryPairs('token')
                 ->toString()
         );
+    }
+
+    #[Test]
+    #[DataProvider('providesPathChangesOnUriWithoutPath')]
+    public function it_adds_the_leading_slash_missing_from_the_path_when_the_uri_has_an_authority(string $uri, callable $callback, string $expected): void
+    {
+        foreach ([Uri::new($uri), Http::new($uri), Utils::uriFor($uri), new Rfc3986Uri($uri), new Url($uri)] as $input) {
+            self::assertSame($expected, $callback(Modifier::wrap($input))->toString(), $input::class);
+        }
+    }
+
+    public static function providesPathChangesOnUriWithoutPath(): iterable
+    {
+        yield 'prepend a path to an empty path' => [
+            'https://example.com?q=1',
+            fn (Modifier $modifier): Modifier => $modifier->prependPath('api/v1'),
+            'https://example.com/api/v1/?q=1',
+        ];
+
+        yield 'prepend a path to the root path' => [
+            'https://example.com/',
+            fn (Modifier $modifier): Modifier => $modifier->prependPath('api/v1'),
+            'https://example.com/api/v1/',
+        ];
+
+        yield 'replace the basename of an empty path' => [
+            'https://example.com',
+            fn (Modifier $modifier): Modifier => $modifier->replaceBasename('file.txt'),
+            'https://example.com/file.txt',
+        ];
+
+        yield 'replace the first segment of an empty path' => [
+            'https://example.com',
+            fn (Modifier $modifier): Modifier => $modifier->replaceSegment(0, 'users'),
+            'https://example.com/users',
+        ];
+
+        yield 'replace a path with a relative path' => [
+            'https://example.com/users',
+            fn (Modifier $modifier): Modifier => $modifier->withPath('posts/1'),
+            'https://example.com/posts/1',
+        ];
+    }
+
+    #[Test]
+    public function it_does_not_add_a_leading_slash_to_an_rfc3986_uri_without_authority(): void
+    {
+        self::assertSame('users/john', Modifier::wrap(new Rfc3986Uri('posts'))->withPath('users/john')->toString());
+        self::assertSame('urn:isbn:1', Modifier::wrap(new Rfc3986Uri('urn:isbn:0'))->withPath('isbn:1')->toString());
     }
 }

@@ -297,7 +297,7 @@ class Modifier implements Stringable, JsonSerializable, UriAccess, Conditionable
             return $this;
         }
 
-        if (null === $this->uri->getUserInfo()) {
+        if (in_array($this->uri->getUserInfo(), [null, ''], true)) {
             return $this;
         }
 
@@ -1182,7 +1182,7 @@ class Modifier implements Stringable, JsonSerializable, UriAccess, Conditionable
             }
         }
 
-        return !$hasChanged ? $this : $this->withPath(implode('/', $path));
+        return !$hasChanged ? $this : $this->withRedactedSegments($path);
     }
 
     /**
@@ -1211,7 +1211,7 @@ class Modifier implements Stringable, JsonSerializable, UriAccess, Conditionable
             }
         }
 
-        return !$hasChanged ? $this : $this->withPath(implode('/', $path));
+        return !$hasChanged ? $this : $this->withRedactedSegments($path);
     }
 
     /**
@@ -1244,7 +1244,17 @@ class Modifier implements Stringable, JsonSerializable, UriAccess, Conditionable
             }
         }
 
-        return !$hasChanged ? $this : $this->withPath(implode('/', $path));
+        return !$hasChanged ? $this : $this->withRedactedSegments($path);
+    }
+
+    /**
+     * @param array<int, string> $segments
+     */
+    private function withRedactedSegments(array $segments): static
+    {
+        $leadingSlash = str_starts_with($this->uri->getPath(), '/') ? '/' : '';
+
+        return $this->withPath($leadingSlash.implode('/', $segments));
     }
 
     /**
@@ -1255,11 +1265,15 @@ class Modifier implements Stringable, JsonSerializable, UriAccess, Conditionable
      */
     final protected static function normalizePath(WhatWgUrl|Rfc3986Uri|Psr7UriInterface|UriInterface $uri, PathInterface $path): WhatWgUrl|Rfc3986Uri|Psr7UriInterface|UriInterface
     {
-        if (!$uri instanceof Psr7UriInterface) {
-            return $uri->withPath($path->toString());
+        $pathString = $path->toString();
+        if ($uri instanceof Rfc3986Uri && null !== $uri->getRawHost() && '' !== $pathString && !str_starts_with($pathString, '/')) {
+            return $uri->withPath('/'.$pathString);
         }
 
-        $pathString = $path->toString();
+        if (!$uri instanceof Psr7UriInterface) {
+            return $uri->withPath($pathString);
+        }
+
         if ('' === $pathString) {
             return $uri->withPath($pathString);
         }

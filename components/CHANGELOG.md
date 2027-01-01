@@ -2,6 +2,26 @@
 
 All Notable changes to `League\Uri\Components` will be documented in this file
 
+## [Next](https://github.com/thephpleague/uri-components/compare/7.10.1...master) - TBD
+
+### Added
+
+- None
+
+### Fixed
+
+- `Modifier::redactUserInfo()` no longer adds a user info to a PSR-7 URI without one, and the methods that redact path segments keep the leading slash of the path
+- `Modifier` adds the leading slash missing from the path of a `Uri\Rfc3986\Uri` with an authority, like for the other URI objects, instead of throwing an `InvalidUriException`
+- `Query::mergeParameters()` and `Modifier::mergeQueryParameters()` no longer renumber the parameters with a numeric name
+
+### Deprecated
+
+- None
+
+### Removed
+
+- None
+
 ## [7.10.1](https://github.com/thephpleague/uri-components/compare/7.10.0...7.10.1) - 2026-11-28
 
 ### Added
