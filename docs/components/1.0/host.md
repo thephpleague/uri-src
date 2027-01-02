@@ -205,7 +205,7 @@ $reg_name->isDomain();  //return false
 
 <p class="message-warning"><code>Host::getRegisterableDomain</code> and <code>Host::withRegisterableDomain</code> are deprecated and replaced by <code>Host::getRegistrableDomain</code> and <code>Host::withRegistrableDomain</code> starting with version <code>1.5.0</code>.</p>
 
-If you don't have an IP or a general registered name it means you are using a domain name. As such the following method can be used to further caracterize your host.
+If you don't have an IP or a general registered name it means you are using a domain name. As such the following method can be used to further characterize your host.
 
 ```php
 <?php
@@ -232,7 +232,7 @@ public Host::withRegistrableDomain(string $host): self
 public Host::withSubDomain(string $host): self
 ```
 
-### Host public informations
+### Host public information
 
 Using data from [the public suffix list](http://publicsuffix.org/) every `Host` object can:
 
@@ -315,7 +315,7 @@ The method expects at most 3 arguments:
 
 By default this optional argument equals to `Host::IS_RELATIVE`.
 
-- The third optional argument is a `League\Uri\PublicSuffix\Rules` object which will be used to resolved the host public suffix. If none is provided the Host will try to generate one using the defaut value from the [Hostname Parser component](/domain-parser/1.0/).
+- The third optional argument is a `League\Uri\PublicSuffix\Rules` object which will be used to resolved the host public suffix. If none is provided the Host will try to generate one using the default value from the [Hostname Parser component](/domain-parser/1.0/).
 
 <p class="message-warning">Since an IP is not a hostname, the class will throw an <code>League\Uri\Components\Exception</code> if you try to create an fully qualified domain name with a valid IP address.</p>
 
@@ -384,7 +384,7 @@ echo $host->withoutRootLabel() //display 'www.11.be'
 
 ### Normalization
 
-Whenever you create a new host your submitted data is normalized using non desctructive operations:
+Whenever you create a new host your submitted data is normalized using non destructive operations:
 
 - the host is lowercased;
 - the host is converted to its ascii representation;
@@ -406,7 +406,7 @@ echo $host; //display 'xn--bb-bjab.be'
 
 #### Host iterable representation
 
-A host can be splitted into its different labels. The class provides an array representation of a the host labels using the `Host::getLabels` method.
+A host can be split into its different labels. The class provides an array representation of a the host labels using the `Host::getLabels` method.
 
 <p class="message-info">If the host is an IP, the array contains only one entry, the full IP.</p>
 
