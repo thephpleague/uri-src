@@ -952,9 +952,11 @@ class Modifier implements Stringable, JsonSerializable, UriAccess, Conditionable
         $path = HierarchicalPath::new($path)->withLeadingSlash();
         /** @var HierarchicalPath $currentPath */
         $currentPath = HierarchicalPath::fromUri($this->uri)->withLeadingSlash();
+        // "/base" is the base path of "/base" and "/base/path" but not of "/baseline"
+        $basePath = rtrim($path->toString(), '/').'/';
 
         return match (true) {
-            !str_starts_with($currentPath->toString(), $path->toString()) => $this->withPath($path->append($currentPath)->toString()),
+            !str_starts_with($currentPath->toString().'/', $basePath) => $this->withPath($path->append($currentPath)->toString()),
             default => $this->withPath($currentPath),
         };
     }
