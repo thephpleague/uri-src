@@ -14,6 +14,7 @@ All Notable changes to `League\Uri\Components` will be documented in this file
 - `Modifier` adds the leading slash missing from the path of a `Uri\Rfc3986\Uri` with an authority, like for the other URI objects, instead of throwing an `InvalidUriException`
 - `Query::mergeParameters()` and `Modifier::mergeQueryParameters()` no longer renumber the parameters with a numeric name
 - `Modifier::hostToAscii()` returns the URI unchanged when its host is an IPv6 or an IPvFuture address instead of throwing a `ConversionFailed` exception
+- `Modifier::addBasePath()` adds the base path when the URI path only starts with the same characters, like `/baseline` for `/base`
 
 ### Deprecated
 

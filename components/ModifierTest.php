@@ -758,6 +758,11 @@ final class ModifierTest extends TestCase
             ['', '/path/to/the/sky.php'],
             ['/path/to', '/path/to/the/sky.php'],
             ['/route/to', '/route/to/path/to/the/sky.php'],
+            ['/pa', '/pa/path/to/the/sky.php'],
+            ['/path/to/the/sky', '/path/to/the/sky/path/to/the/sky.php'],
+            ['/path/to/', '/path/to/the/sky.php'],
+            ['/path/to/the/sky.php', '/path/to/the/sky.php'],
+            ['/path/to/the/sky.php/', '/path/to/the/sky.php'],
         ];
     }
 
